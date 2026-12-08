@@ -11,3 +11,7 @@ In **Try Demo → Survive**, open the example or record a round. Select a moment
 Surge checks its own game and sample process. Findings need review. [Security and scope](SECURITY.md)
 
 [User guide](docs/survive-workflow.md) · [Build from source](docs/development.md) · [Tests and validation](https://github.com/seaboose/Surge/tree/validation/validation) · [License](LICENSE) · [Notices](NOTICE.md)
+
+## How long does a busy game take to notice a file?
+
+I built a game for repeatable experiments and named it **Surge Movement Lab**, or **Surge** for short. I also built a Windows file checker called **Insight**. Once per update, Surge looked for a file to send to Insight. In a normal round Surge typically noticed it in about 4 milliseconds. When I gave Surge extra work, the wait rose to about 20. Timing Insight alone would have missed that difference. I ran both rounds on one computer with graphics off. [Measured results](docs/insight-score-study.md)
