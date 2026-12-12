@@ -30,7 +30,7 @@ Compare the [static rows](../checks/ghidra/teaching-ranges.txt) with the [observ
 
 ## Did it hold up on the release ZIP?
 
-The Windows build at `a8a6425` produced a different DLL hash, starting with `f26bee7858ae`. I kept the earlier fixture intact. The agent measured the new DLL separately with Ghidra and the packaged collector. The same two ranges agreed in all five samples. The third still had no observations.
+The Windows build at `d91b2b5` produced a different DLL hash, starting with `4f813a65ec62`. I kept the earlier fixture intact. The agent measured the new DLL separately with Ghidra and the packaged collector. The same two ranges agreed in all five samples. The third still had no observations.
 
 I included the three static rows and ten observations in `Surge-0.4.6-comparison.json` beside the release archives. To check the summary, put a copy of that file in the source root and run this in PowerShell 7. This exercises only the saved measurements.
 

@@ -3,26 +3,28 @@
 These are the checks I use for my educational build. Run from the repository root. The focused checks need Python 3.11+ and Node 22.12+ on Windows. Use a local volume that permits hard links for exclusive report revisions. The tests use temporary recordings.
 
 ```powershell
-node --test checks/threat-trace.test.mjs checks/report-review.test.mjs
+node --test checks/threat-trace.test.mjs checks/report-review.test.mjs checks/session-model.test.mjs
 python -B -m unittest discover -s checks -v
 python -B scripts/check_release.py
 ```
 
-Expect seven Node tests and 35 Python tests covering report behavior and the worker boundary. They run without installing packages or starting a game. The source check scans the reviewed file list and dependency pins. It cannot certify the absence of secrets. [What these tests measure](development-log.md) · [Manual exercise](review-guide.md) · [Optional Ghidra comparison](native-comparison.md)
+Expect 13 Node tests and 35 Python tests covering report behavior and the worker boundary. They run without installing packages or starting a game. The source check scans the reviewed file list and dependency pins. It cannot certify the absence of secrets. [What these tests measure](development-log.md) · [Manual exercise](review-guide.md) · [Optional Ghidra comparison](native-comparison.md)
 
 ## What ran on the 0.4.6 Windows ZIP?
 
-I used this build to learn which parts of a report I can verify mechanically. These are local observations from December 12, 2026. The package records source commit `a8a64255f835b6dbc2cfa65ee0ff357290b3da68`. The subsequent documentation commit records the results. To check the boundary, run `git diff --name-only a8a6425 HEAD` on the release branch.
+I used this build to learn which parts of a report I can verify mechanically. These are local observations from December 12, 2026. The package records source commit `d91b2b50bec65a1811a1c7da0506cb80f65c960d`. The subsequent documentation commit records the results. To check the boundary, run `git diff --name-only d91b2b5 HEAD` on the release branch.
 
 | Check | Observed | Limit |
 | --- | --- | --- |
-| Extracted source | 7 Node and 35 Python checks passed | The 25 tests using the Windows package's Python overlap this count. |
-| Packaged desktop | Keyboard entry worked. After restart, E1 opened #24, E2 opened #25 and E3 opened #15. Each exported record equaled the original. | The driver supplied a temporary save path. A real person [checked one link](review-guide.md#what-have-i-checked-myself). |
-| Scripted practice | A 60-second round completed and opened in Review with 2,060 records. | The game payload came from 0.4.5. The desktop and owned sample were rebuilt. No participant took part. |
+| Extracted source | 13 Node and 35 Python checks passed locally on Node 24.14.0 and Python 3.12.10 | The 25 tests using the Windows package's Python overlap this count. |
+| Packaged desktop | Keyboard entry worked. After restart, E1 opened #24, E2 opened #25 and E3 opened #15. Each exported record equaled the original. | The driver supplied a temporary save path. I [checked one link](review-guide.md#what-have-i-checked-myself) on the earlier draft of 0.4.6. |
+| Revision integrity | A historical revision was read-only. Rechecking a dirty draft kept its text and blocked export until the edit was resolved. | The driver checked the saved revision number after returning to Explain. |
+| Offline export | Edge displayed markup as literal text and opened all three internal links with the page offline. | This exercises the two test documents. It cannot certify arbitrary HTML. |
+| Scripted practice | A 60-second round completed and opened in Review with 1,926 records. | The game payload came from 0.4.5. The desktop and owned sample were rebuilt. No participant took part. |
 | Historical checks | 64 desktop tests passed. Of 96 Survive tests, 95 passed and one skipped. | Windows denied symlink creation. An additional directory junction was rejected. It exercises a different link type. |
 | [Native comparison](native-comparison.md) | Both sets of five measurements matched. A third range was absent from the runtime data. | Separate samples of the same 15 bytes on one machine. |
 
-The unsigned package had 1,253 files. The builder verified every extracted digest. These checks don't include a separate clean Windows machine or a hosted CI run.
+The packaged desktop and scripted game ran with fresh application profiles. The only directories on their search path were Windows and System32. The unsigned package had 1,253 files. The builder verified every extracted digest. These checks don't include a separate clean Windows machine or a hosted CI run.
 
 ## Check a packaged app
 

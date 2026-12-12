@@ -79,4 +79,18 @@ The agent also checked the running renderer's isolation settings. Those checks d
 
 I wanted an independent reading of a file I own. Wiring a second application into the desktop would add another dependency to every review. A [separate comparison](native-comparison.md) lets me inspect the measurements and their limits. I learned more from the range Surge missed than from the ten matches. It means I have to say exactly which bytes I sampled.
 
+### Why did I split the session and notebook code before publishing?
+
+I wanted to be able to answer a specific question from the code. If a recording finishes while I am reading an older one, which reply is allowed to change the screen? I had to follow the recorder through a thousand-line component to work that out. The new recording hook keeps the incoming buffer separate from what I'm looking at. Selecting a saved record goes through the replay hook.
+
+One issue turned up in review. A slow refresh could replace a newer library result. I wanted a test that could reproduce that order without relying on a fast machine. The [request test](../checks/session-model.test.mjs) holds two promises open until the newest lookup finishes. An old result and an old error both have to stay out of the current view. A failure on the current request still has to show up.
+
+The notebook presented a different risk. I could lose a sentence if rechecking the sources replaced the editable form. The desktop test writes a temporary sentence, moves to Export and checks the sources. When it comes back, the sentence must still be there. It also checks that export stays disabled during the edit. The [source guide](code-map.md) shows where each decision lives.
+
+### Did testing a new profile count as testing a clean machine?
+
+No. The first attempt didn't even open a window. The agent had set an optional launch variable to an empty string. The app expected valid JSON whenever the variable was present. The agent reproduced that failure in the parser and removed the variable from the test environment. The validation stayed in place.
+
+The second run used empty profile folders with only Windows directories on the app's search path. That helps rule out an accidental dependency on my development tools. This computer still has my drivers and system libraries installed. I want someone unfamiliar with the project to try it on another Windows setup before I make a broader compatibility claim.
+
 [Run the checks](development.md) · [Follow the code](architecture.md)
