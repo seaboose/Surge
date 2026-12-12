@@ -169,6 +169,44 @@ async function createDraft() {
     .waitFor();
   await shot("06-conclusion");
 }
+async function verifyRevisionBoundaries() {
+  const history = page.getByLabel("Investigation revision", { exact: true });
+  const heading = page.locator(".investigation-document-heading");
+  await page
+    .getByText("Report details and revision history", { exact: true })
+    .click();
+  const latest = await history.inputValue();
+  assert(Number(latest) > 1);
+  await history.selectOption("1");
+  await heading.filter({ hasText: /Historical revision/ }).waitFor();
+  assert(await page.getByLabel("Report title", { exact: true }).isDisabled());
+  assert.equal(await button("Save revision").count(), 0);
+  await click("Reload latest and verify");
+  await button("Save revision").waitFor();
+  assert.equal(await history.inputValue(), latest);
+
+  const conclusion = page.getByRole("textbox", {
+    name: "Conclusion and limitations",
+    exact: true,
+  });
+  const saved = await conclusion.inputValue();
+  const draft = saved + " Unsaved check.";
+  await conclusion.fill(draft);
+  await click("Continue to export");
+  assert(await button("Export investigation report").isDisabled());
+  await click("Recheck evidence");
+  await page.getByText(/Evidence sources rechecked/).waitFor();
+  assert(await button("Export investigation report").isDisabled());
+  await click("Edit report");
+  assert.equal(await conclusion.inputValue(), draft);
+  await conclusion.fill(saved);
+  await heading.filter({ hasText: /Saved/ }).waitFor();
+  assert.equal(await history.inputValue(), latest);
+  await page
+    .getByText("Report details and revision history", { exact: true })
+    .click();
+}
+
 async function exportDraft() {
   await click("Continue to export");
   await shot("07-export");
@@ -208,7 +246,15 @@ async function verifyRestoredLinks() {
       .filter({ hasText: "#" + seq })
       .waitFor();
     if (seq === 25) await page.locator('[data-impact="25"]').waitFor();
-    if (seq === 24) await shot("08-restored");
+    if (seq === 24) {
+      await shot("08-restored");
+      await click("Attached as E1");
+      await click("Back to replay");
+      await page
+        .locator(".threat-trace [aria-pressed=true]")
+        .filter({ hasText: "#24" })
+        .waitFor();
+    }
     await go("Explain");
   }
 }
@@ -218,6 +264,7 @@ async function verifyRestoredLinks() {
   await open();
   await selectFireRecord();
   await createDraft();
+  await verifyRevisionBoundaries();
   await exportDraft();
   await app.close();
   app = null;

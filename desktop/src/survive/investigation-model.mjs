@@ -151,3 +151,10 @@ export function reportReadiness({
     Boolean(form?.sections.question.trim() && form?.sections.conclusion.trim());
   return { readiness, ready, canReview, unresolvedCitations };
 }
+
+export function recordingCaption(record) {
+  const id = record.recording_id.slice(0, 12);
+  return record.display_name && record.display_name !== id
+    ? `${record.display_name} (${id})`
+    : id;
+}

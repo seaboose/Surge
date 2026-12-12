@@ -97,12 +97,16 @@ desktop/src/survive-review.css
 desktop/src/survive/ArenaReplay.jsx
 desktop/src/survive/ConstraintChart.jsx
 desktop/src/survive/InvestigationEvidence.jsx
+desktop/src/survive/InvestigationPicker.jsx
 desktop/src/survive/InvestigationReadiness.jsx
 desktop/src/survive/RecordingPanel.jsx
 desktop/src/survive/ReplayControls.jsx
 desktop/src/survive/ReplayView.jsx
 desktop/src/survive/ReportEditor.jsx
+desktop/src/survive/ReportEvidence.jsx
+desktop/src/survive/ReportExport.jsx
 desktop/src/survive/ReviewViews.jsx
+desktop/src/survive/RevisionHistory.jsx
 desktop/src/survive/SelectedEvidence.jsx
 desktop/src/survive/SessionPanels.jsx
 desktop/src/survive/StudyComparison.jsx
@@ -113,6 +117,7 @@ desktop/src/survive/investigation-model.mjs
 desktop/src/survive/replay-model.mjs
 desktop/src/survive/session-model.mjs
 desktop/src/survive/threat-trace.mjs
+desktop/src/survive/useInvestigation.jsx
 desktop/src/survive/useRecordingSession.jsx
 desktop/src/survive/useReplayClock.jsx
 desktop/src/survive/useReplaySelection.jsx
