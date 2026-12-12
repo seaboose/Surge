@@ -1,0 +1,102 @@
+[
+  {
+    "module_sha256": "5ef3d12796c78ec26ea90de772d7ea3868de03bff03658b9b0593c98f36497ea",
+    "range_name": "LabCodeProbe",
+    "range_rva": 4112,
+    "range_size": 9,
+    "stream_sequence": 1,
+    "observed_sha256": "98958cb34dbd6a0bbe6963aa4c6d9ef97d2abec8d9f2fca77bf62d7c63e10e35",
+    "memory_status": "complete",
+    "baseline_approved": true
+  },
+  {
+    "module_sha256": "5ef3d12796c78ec26ea90de772d7ea3868de03bff03658b9b0593c98f36497ea",
+    "range_name": "LabCodeSecondary",
+    "range_rva": 8217,
+    "range_size": 6,
+    "stream_sequence": 1,
+    "observed_sha256": "6e01eebb4f5db796ce6217ced80b34ee77722eddb038ef5e64c481c109185002",
+    "memory_status": "complete",
+    "baseline_approved": true
+  },
+  {
+    "module_sha256": "5ef3d12796c78ec26ea90de772d7ea3868de03bff03658b9b0593c98f36497ea",
+    "range_name": "LabCodeProbe",
+    "range_rva": 4112,
+    "range_size": 9,
+    "stream_sequence": 2,
+    "observed_sha256": "98958cb34dbd6a0bbe6963aa4c6d9ef97d2abec8d9f2fca77bf62d7c63e10e35",
+    "memory_status": "complete",
+    "baseline_approved": true
+  },
+  {
+    "module_sha256": "5ef3d12796c78ec26ea90de772d7ea3868de03bff03658b9b0593c98f36497ea",
+    "range_name": "LabCodeSecondary",
+    "range_rva": 8217,
+    "range_size": 6,
+    "stream_sequence": 2,
+    "observed_sha256": "6e01eebb4f5db796ce6217ced80b34ee77722eddb038ef5e64c481c109185002",
+    "memory_status": "complete",
+    "baseline_approved": true
+  },
+  {
+    "module_sha256": "5ef3d12796c78ec26ea90de772d7ea3868de03bff03658b9b0593c98f36497ea",
+    "range_name": "LabCodeProbe",
+    "range_rva": 4112,
+    "range_size": 9,
+    "stream_sequence": 3,
+    "observed_sha256": "98958cb34dbd6a0bbe6963aa4c6d9ef97d2abec8d9f2fca77bf62d7c63e10e35",
+    "memory_status": "complete",
+    "baseline_approved": true
+  },
+  {
+    "module_sha256": "5ef3d12796c78ec26ea90de772d7ea3868de03bff03658b9b0593c98f36497ea",
+    "range_name": "LabCodeSecondary",
+    "range_rva": 8217,
+    "range_size": 6,
+    "stream_sequence": 3,
+    "observed_sha256": "6e01eebb4f5db796ce6217ced80b34ee77722eddb038ef5e64c481c109185002",
+    "memory_status": "complete",
+    "baseline_approved": true
+  },
+  {
+    "module_sha256": "5ef3d12796c78ec26ea90de772d7ea3868de03bff03658b9b0593c98f36497ea",
+    "range_name": "LabCodeProbe",
+    "range_rva": 4112,
+    "range_size": 9,
+    "stream_sequence": 4,
+    "observed_sha256": "98958cb34dbd6a0bbe6963aa4c6d9ef97d2abec8d9f2fca77bf62d7c63e10e35",
+    "memory_status": "complete",
+    "baseline_approved": true
+  },
+  {
+    "module_sha256": "5ef3d12796c78ec26ea90de772d7ea3868de03bff03658b9b0593c98f36497ea",
+    "range_name": "LabCodeSecondary",
+    "range_rva": 8217,
+    "range_size": 6,
+    "stream_sequence": 4,
+    "observed_sha256": "6e01eebb4f5db796ce6217ced80b34ee77722eddb038ef5e64c481c109185002",
+    "memory_status": "complete",
+    "baseline_approved": true
+  },
+  {
+    "module_sha256": "5ef3d12796c78ec26ea90de772d7ea3868de03bff03658b9b0593c98f36497ea",
+    "range_name": "LabCodeProbe",
+    "range_rva": 4112,
+    "range_size": 9,
+    "stream_sequence": 5,
+    "observed_sha256": "98958cb34dbd6a0bbe6963aa4c6d9ef97d2abec8d9f2fca77bf62d7c63e10e35",
+    "memory_status": "complete",
+    "baseline_approved": true
+  },
+  {
+    "module_sha256": "5ef3d12796c78ec26ea90de772d7ea3868de03bff03658b9b0593c98f36497ea",
+    "range_name": "LabCodeSecondary",
+    "range_rva": 8217,
+    "range_size": 6,
+    "stream_sequence": 5,
+    "observed_sha256": "6e01eebb4f5db796ce6217ced80b34ee77722eddb038ef5e64c481c109185002",
+    "memory_status": "complete",
+    "baseline_approved": true
+  }
+]
