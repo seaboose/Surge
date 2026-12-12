@@ -1,22 +1,208 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
-<link rel="stylesheet" href="assets/reviewer.css"><title>Surge</title></head><body><main>
-<header><h1>Code walkthrough</h1><a href="index.html">Back to demo</a></header>
-<p class="lead">Follow one recording from the game to a report.</p>
-<div class="table"><table><thead><tr><th>Step</th><th>Start here</th><th>What to look for</th></tr></thead><tbody>
-<tr><td>Gameplay</td><td><code>unreal/SurgeMovementLab/Source/SurgeMovementLab/LabPlayerController.cpp</code></td><td>Movement requests and accepted movement are recorded separately.</td></tr>
-<tr><td>Recording</td><td><code>survive_workspace.py</code> → <code>survive_capture.py</code></td><td>Recording starts before launch; interrupted captures stay visible.</td></tr>
-<tr><td>Analysis</td><td><code>unreal/SurgeMovementLab/telemetry/prepare_v3.py</code> → <code>engine.py</code></td><td>A versioned movement profile defines the checks.</td></tr>
-<tr><td>Review</td><td><code>desktop/src/SurviveWorkspace.jsx</code> → <code>desktop/src/survive/</code></td><td>Selected evidence stays connected to the replay.</td></tr>
-<tr><td>Report</td><td><code>survive_investigations.py</code></td><td>Citations identify source records; saved revisions remain available.</td></tr>
-</tbody></table></div>
-<h2>Decisions and tradeoffs</h2><ul>
-<li>Explicit movement rules are easy to inspect, but cannot identify every automated behavior.</li>
-<li>Missing evidence stays distinct from a clean observation.</li>
-<li>Hashes detect changed evidence; they do not prove an untrusted client told the truth.</li>
-<li>Unreal, Python and Electron suit different parts of the project, at the cost of a larger download.</li></ul>
-<p>The <a href="https://github.com/seaboose/Surge/tree/validation/validation">validation kit</a> contains recording and investigation tests.</p>
-<details><summary>Source and release identity</summary><p>Version 0.4.5 updates the desktop interface. The package reuses the existing game and bundled runtimes.</p><p><a href="https://github.com/seaboose/Surge/archive/refs/tags/v0.4.5.zip">Source snapshot</a> · <a href="validation.json">Validation details</a></p></details>
-<footer><a href="https://github.com/seaboose/Surge/blob/main/docs/development.md">Build from source</a> · <a href="https://github.com/seaboose/Surge/blob/main/SECURITY.md">Security scope</a> · <a href="index.html">Demo</a></footer>
-</main></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="stylesheet" href="assets/reviewer.css" />
+    <title>Surge 0.4.5 · How the walking rule works</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Code walkthrough</h1>
+        <a href="index.html">Back to demo</a>
+      </header>
+      <p class="lead">When does it make sense to check walking speed?</p>
+      <p>
+        I started with two positions. The straight-line distance was easy to
+        measure. The harder question was whether the player could have dashed
+        between them.
+      </p>
+      <h2>Which samples count?</h2>
+      <p>
+        Follow the
+        <a
+          href="https://github.com/seaboose/Surge/blob/8ec22fafec65c70f8150de9044ec51bb5c6dcfb1/unreal/SurgeMovementLab/telemetry/prepare_v3.py#L95-L109"
+          >profile settings</a
+        >
+        into the
+        <a
+          href="https://github.com/seaboose/Surge/blob/8ec22fafec65c70f8150de9044ec51bb5c6dcfb1/unreal/SurgeMovementLab/telemetry/prepare_v2.py#L135-L143"
+          >walking check</a
+        >. Both samples must show walking. The gap has to be between 15 and 150
+        ms, inclusive. Mobility in the interval rules it out.
+      </p>
+      <p>
+        For an eligible interval, I multiply walking speed by elapsed time and
+        add a small allowance for position error. At 20.006 seconds that gives
+        16.167 cm. The recorded distance was 20.000 cm. You can check the
+        rounded numbers in
+        <a href="Example/report.html#E1">evidence card E1</a>.
+      </p>
+      <h2>Can someone check my conclusion?</h2>
+      <p>
+        The
+        <a
+          href="https://github.com/seaboose/Surge/blob/8ec22fafec65c70f8150de9044ec51bb5c6dcfb1/survive_investigations.py#L475-L499"
+          >attachment code</a
+        >
+        saves the selected evidence. On return, the
+        <a
+          href="https://github.com/seaboose/Surge/blob/8ec22fafec65c70f8150de9044ec51bb5c6dcfb1/survive_investigations.py#L500-L530"
+          >resolver</a
+        >
+        checks it against the recording. The
+        <a
+          href="https://github.com/seaboose/Surge/blob/8ec22fafec65c70f8150de9044ec51bb5c6dcfb1/survive_investigations.py#L531"
+          >exporter</a
+        >
+        puts a snapshot in the draft. A matching source tells me the numbers are
+        reproducible. I still have to justify what I think they mean.
+      </p>
+      <h2>Follow the round in source</h2>
+      <div class="table">
+        <table>
+          <thead>
+            <tr>
+              <th>Step</th>
+              <th>Start here</th>
+              <th>What to look for</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Gameplay</td>
+              <td>
+                <a
+                  href="https://github.com/seaboose/Surge/blob/8ec22fafec65c70f8150de9044ec51bb5c6dcfb1/unreal/SurgeMovementLab/Source/SurgeMovementLab/LabPlayerController.cpp"
+                  ><code
+                    >unreal/SurgeMovementLab/Source/SurgeMovementLab/LabPlayerController.cpp</code
+                  ></a
+                >
+              </td>
+              <td>
+                Movement requests and accepted movement are recorded separately.
+              </td>
+            </tr>
+            <tr>
+              <td>Recording</td>
+              <td>
+                <a
+                  href="https://github.com/seaboose/Surge/blob/8ec22fafec65c70f8150de9044ec51bb5c6dcfb1/survive_workspace.py"
+                  ><code>survive_workspace.py</code></a
+                >
+                →
+                <a
+                  href="https://github.com/seaboose/Surge/blob/8ec22fafec65c70f8150de9044ec51bb5c6dcfb1/survive_capture.py"
+                  ><code>survive_capture.py</code></a
+                >
+              </td>
+              <td>
+                Recording starts before launch. Interrupted captures stay
+                visible.
+              </td>
+            </tr>
+            <tr>
+              <td>Analysis</td>
+              <td>
+                <a
+                  href="https://github.com/seaboose/Surge/blob/8ec22fafec65c70f8150de9044ec51bb5c6dcfb1/unreal/SurgeMovementLab/telemetry/prepare_v3.py"
+                  ><code
+                    >unreal/SurgeMovementLab/telemetry/prepare_v3.py</code
+                  ></a
+                >
+                →
+                <a
+                  href="https://github.com/seaboose/Surge/blob/8ec22fafec65c70f8150de9044ec51bb5c6dcfb1/engine.py"
+                  ><code>engine.py</code></a
+                >
+              </td>
+              <td>A versioned movement profile defines the checks.</td>
+            </tr>
+            <tr>
+              <td>Review</td>
+              <td>
+                <a
+                  href="https://github.com/seaboose/Surge/blob/8ec22fafec65c70f8150de9044ec51bb5c6dcfb1/desktop/src/SurviveWorkspace.jsx"
+                  ><code>desktop/src/SurviveWorkspace.jsx</code></a
+                >
+                →
+                <a
+                  href="https://github.com/seaboose/Surge/tree/8ec22fafec65c70f8150de9044ec51bb5c6dcfb1/desktop/src/survive/"
+                  ><code>desktop/src/survive/</code></a
+                >
+              </td>
+              <td>Selected evidence stays connected to the replay.</td>
+            </tr>
+            <tr>
+              <td>Report</td>
+              <td>
+                <a
+                  href="https://github.com/seaboose/Surge/blob/8ec22fafec65c70f8150de9044ec51bb5c6dcfb1/survive_investigations.py"
+                  ><code>survive_investigations.py</code></a
+                >
+              </td>
+              <td>
+                Citations identify source records. Saved revisions remain
+                available.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h2>Decisions and tradeoffs</h2>
+      <ul>
+        <li>
+          Explicit movement rules are easy to inspect, but cannot identify every
+          automated behavior.
+        </li>
+        <li>Missing evidence stays distinct from a clean observation.</li>
+        <li>
+          Hashes detect changed evidence. They do not prove an untrusted client
+          told the truth.
+        </li>
+        <li>
+          Unreal, Python and Electron suit different parts of the project, at
+          the cost of a larger download.
+        </li>
+      </ul>
+      <p>
+        The
+        <a href="https://github.com/seaboose/Surge/tree/validation/validation"
+          >validation kit</a
+        >
+        contains recording and investigation tests. Use a separate checkout
+        because the kit replaces files.
+      </p>
+      <details>
+        <summary>Source and release identity</summary>
+        <p>
+          Version 0.4.5 updates the desktop interface. The package reuses the
+          existing game and bundled runtimes.
+        </p>
+        <p>
+          <a
+            href="https://github.com/seaboose/Surge/archive/refs/tags/v0.4.5.zip"
+            >Source snapshot</a
+          >
+          · <a href="validation.json">Validation details</a>
+        </p>
+      </details>
+      <footer>
+        <a
+          href="https://github.com/seaboose/Surge/blob/main/docs/development.md"
+          >Build from source</a
+        >
+        ·
+        <a href="https://github.com/seaboose/Surge/blob/main/SECURITY.md"
+          >Security scope</a
+        >
+        · <a href="index.html">Demo</a>
+      </footer>
+    </main>
+  </body>
+</html>

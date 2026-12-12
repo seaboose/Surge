@@ -1,19 +1,102 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
-<link rel="stylesheet" href="assets/reviewer.css"><title>Surge</title></head><body><main>
-<header><h1>Surge</h1><span class="muted">0.4.5 · Windows</span></header>
-<p class="lead">Record gameplay. Inspect a finding. Explain the evidence.</p>
-<p>Survive is the included game. This tour follows a recorded round from setup to an evidence-linked report.</p>
-<nav class="links" aria-label="Review options"><a href="https://github.com/seaboose/Surge/releases/download/v0.4.5/Surge-0.4.5-Windows-x64.zip">Download for Windows</a><a href="Example/report.html">Example report</a><a href="ENGINEERING.html">Code walkthrough</a></nav>
-<p class="muted">Extract the full Windows ZIP and open <code>Surge.exe</code>. No Unreal, Python or Node installation is needed. The build is unsigned.</p>
-<h2>Screenshot tour</h2><p>Five screens from the Windows app.</p>
-<div class="tourcontrol"><button id="autoplay" type="button" aria-pressed="false">Play two-minute tour</button><span id="position" aria-live="polite">1 / 5</span></div>
-<section class="tour" aria-label="Recording-to-report walkthrough"><div class="tournav" aria-label="Walkthrough steps"><button type="button" aria-pressed="true">1 Setup</button><button type="button" aria-pressed="false">2 Capture</button><button type="button" aria-pressed="false">3 Review</button><button type="button" aria-pressed="false">4 Explain</button><button type="button" aria-pressed="false">5 Export</button></div>
-<img id="screen" src="assets/play.png" width="1360" height="920" alt="Set up a round — captured Surge interface">
-<div class="caption"><h3 id="title">Set up a round</h3><p id="caption">Choose an alias, a practice profile and a seed in Play &amp; record.</p></div></section>
-<details><summary>Checks and limits</summary>
-<p>The demo uses controlled game data. A flagged movement needs review. This recording cannot establish intent or detection accuracy.</p>
-<p><a href="validation.json">Release details</a> · <a href="https://github.com/seaboose/Surge/tree/validation/validation">Tests and validation</a></p></details>
-<footer><a href="https://github.com/seaboose/Surge">Source</a> · <a href="https://github.com/seaboose/Surge/releases/tag/v0.4.5">Release</a> · <a href="LICENSE">License</a></footer>
-</main><script src="assets/tour.js"></script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="stylesheet" href="assets/reviewer.css" />
+    <title>Surge 0.4.5 · Investigating a recorded step</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Surge</h1>
+        <span class="muted">0.4.5 · Windows</span>
+      </header>
+      <p class="lead">Why did Surge flag a single step at 20.006 seconds?</p>
+      <p>
+        I built Surge to teach myself how to investigate game behavior. In this
+        controlled round of Survive, I changed the walking speed. I wanted to
+        know if someone else could check the result from my report.
+      </p>
+      <div class="facts">
+        <p><strong>20.000 cm</strong>Recorded displacement</p>
+        <p><strong>16.167 cm</strong>Walking allowance</p>
+        <p><strong>Records 689–692</strong>Source interval</p>
+      </div>
+      <nav class="links" aria-label="Review options">
+        <a href="Example/report.html#E1">Inspect evidence E1</a
+        ><a href="ENGINEERING.html">Read the walking rule</a
+        ><a
+          href="https://github.com/seaboose/Surge/releases/download/v0.4.5/Surge-0.4.5-Windows-x64.zip"
+          >Download for Windows</a
+        >
+      </nav>
+      <p class="muted">
+        Extract the full Windows ZIP and open <code>Surge.exe</code>. No Unreal,
+        Python or Node installation is needed. The build is unsigned.
+      </p>
+      <h2>Screenshot tour</h2>
+      <p>
+        Follow the round from setup to the
+        <a href="Example/report.html">draft report</a>. Select Review to see the
+        flagged interval.
+      </p>
+      <div class="tourcontrol">
+        <button id="autoplay" type="button" aria-pressed="false">
+          Play two-minute tour</button
+        ><span id="position" aria-live="polite">1 / 5</span>
+      </div>
+      <section class="tour" aria-label="Recording-to-report walkthrough">
+        <div class="tournav" role="group" aria-label="Walkthrough steps">
+          <button type="button" aria-pressed="true">1 Setup</button
+          ><button type="button" aria-pressed="false">2 Capture</button
+          ><button type="button" aria-pressed="false">3 Review</button
+          ><button type="button" aria-pressed="false">4 Explain</button
+          ><button type="button" aria-pressed="false">5 Export</button>
+        </div>
+        <a
+          id="full"
+          href="assets/play.png"
+          aria-label="Open full-size screenshot"
+          ><img
+            id="screen"
+            src="assets/play.png"
+            width="1360"
+            height="920"
+            alt="Set up a round — captured Surge interface"
+        /></a>
+        <div class="caption">
+          <h3 id="title">Set up a round</h3>
+          <p id="caption">
+            Choose an alias, a practice profile and a seed in Play &amp; record.
+          </p>
+        </div>
+      </section>
+      <details>
+        <summary>Checks and limits</summary>
+        <p>
+          The demo uses controlled game data. A flagged movement needs review.
+          This recording cannot establish intent or detection accuracy.
+        </p>
+        <p>
+          <a href="validation.json">Release details</a> ·
+          <a href="https://github.com/seaboose/Surge/tree/validation/validation"
+            >Tests and validation</a
+          >
+        </p>
+      </details>
+      <footer>
+        <a href="https://github.com/seaboose/Surge">Source</a> ·
+        <a href="https://github.com/seaboose/Surge/releases/tag/v0.4.5"
+          >Release</a
+        >
+        · <a href="LICENSE">License</a>
+      </footer>
+    </main>
+    <script src="assets/tour.js"></script>
+  </body>
+</html>
