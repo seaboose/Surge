@@ -4,6 +4,7 @@ Extract the complete Windows ZIP into a new local folder and open **Surge.exe**.
 Keep all extracted files together. No Python, Node, compiler, or Unreal Editor
 installation is needed to run the complete package.
 
+- **Review example** opens a simulated hit without starting the game. Select the warning and fire records to inspect their time difference.
 - **Open evidence** imports supported records.
 - **Start capture → Owned process** captures the included process.
 - **Try Demo** contains Code integrity and Survive.

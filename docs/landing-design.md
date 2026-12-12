@@ -5,6 +5,8 @@ and exploring the built-in demonstrations.
 
 ## Navigation
 
+**Review example** opens the simulated recording on its first hit. The build version appears beside the shortcuts.
+
 - **Open evidence** opens the existing file picker. Cancel preserves the workspace.
 - **Start capture** offers supported owned-process and Survive telemetry sources.
 - **Try Demo** opens the Survive and Code integrity demonstration chooser.

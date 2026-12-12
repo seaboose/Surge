@@ -6,8 +6,8 @@ recordings, and development dependencies stay outside the application.
 
 Build the game with `python unreal/SurgeMovementLab/scripts/package-standalone.py`.
 Pass its attempt directory to `scripts/build_windows_package.py --survive-build`.
-The software-only source uses the explicit `--without-backend-tests` switch;
-the report records the omitted suite. The separate validation kit restores it.
+The default builder uses the worker and evaluation tests in `checks/`. The
+development switch `--without-backend-tests` records an incomplete check.
 The Unreal and Windows toolchains must already be installed.
 
 Source exports use the reviewed `scripts/source-files.txt` allowlist. Runtime

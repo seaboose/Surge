@@ -1,17 +1,23 @@
 # Surge
 
-Capture telemetry and investigate behavior on Windows. Open evidence, start a capture, or try a demo with the included Survive game or code integrity examples.
+Surge is a Windows desktop app for investigating recorded game behavior. Select an event in a replay and attach its source record to a report. Another reviewer can follow the citation back to that exact moment.
 
-**[Download Surge for Windows](https://github.com/seaboose/Surge/releases/download/v0.4.5/Surge-0.4.5-Windows-x64.zip)** · **[Watch the demo](https://seaboose.me/investigation/#recorded-tour)** · **[Screenshot tour](https://seaboose.github.io/Surge/)**
+[Windows releases](https://github.com/seaboose/Surge/releases) · [Run the checks](docs/development.md) · [Architecture](docs/architecture.md) · [Development log and AI use](docs/development-log.md)
 
-Extract the full ZIP and open **Surge.exe**.
+## Did the attack fire on the same tick it hit?
 
-In **Try Demo → Survive**, open the example or record a round. Select a moment on the timeline, attach it to an investigation, and export your report. Click **Attached as E1** to open the matching evidence card. **Back to replay** restores your place.
+Extract the full **0.4.6 Windows x64** ZIP and open **Surge.exe**. Choose **Review example**. The app opens an eight-second simulation on the hit. No game installation or live capture is needed.
 
-Surge checks its own game and sample process. Findings need review. [Security and scope](SECURITY.md)
+![Recorded hit with separate fire and hit events at the same time](docs/review.png)
 
-[User guide](docs/survive-workflow.md) · [Build from source](docs/development.md) · [Tests and validation](https://github.com/seaboose/Surge/tree/validation/validation) · [License](LICENSE) · [Notices](NOTICE.md)
+In **Threat history**, switch between **Fire #24** and **Hit #25**. Both show 2.050 seconds. Expand **Raw source record** to check the event name and simulation tick. The warning at 1.300 seconds gives a 750 ms interval. What can that tell you about a player's reaction?
 
-## How long does a busy game take to notice a file?
+[Read the experiment and its limits](docs/development-log.md) or [inspect the raw recording](demos/survive/standard-example.jsonl).
 
-I built a game for repeatable experiments and named it **Surge Movement Lab**, or **Surge** for short. I also built a Windows file checker called **Insight**. Once per update, Surge looked for a file to send to Insight. In a normal round Surge typically noticed it in about 4 milliseconds. When I gave Surge extra work, the wait rose to about 20. Timing Insight alone would have missed that difference. I ran both rounds on one computer with graphics off. [Measured results](docs/insight-score-study.md)
+## Make the finding reviewable
+
+Choose **Add selection to investigation** and create a report. Cite the attached card as `[E1]` in Observations. Save the revision, then export the HTML. It contains the selected snapshots. Reopening their original replay requires the recording.
+
+**Survive** is the included game for collecting controlled observations. An optional C++ sample exercises a second source owned by the project. Surge has no enforcement role. A verified link describes consistency with a saved source. The analyst is responsible for the conclusion.
+
+[Walkthrough](docs/survive-workflow.md) · [Source guide](docs/code-map.md) · [Security boundaries](SECURITY.md) · [License](LICENSE) · [Notices](NOTICE.md)

@@ -21,10 +21,12 @@ for path in source_files():
     for pattern in patterns:
         if pattern.search(text):
             failures.append(f"{path.relative_to(ROOT)}: local path or credential pattern")
-package = json.loads((ROOT / "desktop/package.json").read_text())
-for name, version in {**package["dependencies"], **package["devDependencies"]}.items():
-    if not re.fullmatch(r"\d+\.\d+\.\d+", version):
-        failures.append(f"Unpinned dependency: {name}")
+for folder in ("desktop", "checks"):
+    package = json.loads((ROOT / folder / "package.json").read_text(encoding="utf-8"))
+    for group in ("dependencies", "devDependencies"):
+        for name, version in package.get(group, {}).items():
+            if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+                failures.append(f"Unpinned dependency in {folder}: {name}")
 if failures:
     raise SystemExit("\n".join(failures))
 print(

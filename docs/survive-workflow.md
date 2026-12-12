@@ -1,5 +1,11 @@
 # Play & record, review, explain, export
 
+For a first investigation, choose **Review example** on Home. In **Threat history**, click **Fire #24** and **Hit #25**. The dashed circle marks a recorded impact. Read **Raw source record** to confirm both events use tick 123. You can attach each event separately. A game clock cannot establish when a player saw a warning.
+
+A disabled recording uses a game profile this build cannot read. Keep the original build to review it. If the study list is unreadable, comparison stays unavailable while individual compatible recordings remain accessible.
+
+## Record a new round
+
 In the standalone product, open `Surge.exe`; in the developer workspace, use
 `Start-Surge.cmd`. Choose **Try Demo** → **Survive**. The four-step bar keeps
 round setup and recording together, followed by review, investigation and export. Each step shows its own focused view. Changing steps preserves

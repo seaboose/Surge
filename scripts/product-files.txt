@@ -1,5 +1,6 @@
 # Software source and required build inputs. Validation is packaged separately.
 .gitattributes
+.github/workflows/evidence.yml
 .gitignore
 LICENSE
 NOTICE.md
@@ -9,6 +10,11 @@ Setup-Surge.ps1
 Start-Surge.cmd
 Start-Surge.ps1
 chart.py
+checks/desktop-review.cjs
+checks/package.json
+checks/pnpm-lock.yaml
+checks/test_desktop_worker.py
+checks/test_evaluation.py
 checks/test_report.py
 checks/threat-trace.test.mjs
 comparison.py
@@ -108,10 +114,12 @@ desktop_worker.py
 docs/README.md
 docs/architecture.md
 docs/code-map.md
+docs/development-log.md
 docs/development.md
 docs/insight-score-study.md
 docs/landing-design.md
 docs/native-compatibility.md
+docs/review.png
 docs/runtime-release-scope.md
 docs/standalone-demo.md
 docs/survive-investigations.md

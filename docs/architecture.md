@@ -1,5 +1,28 @@
 # How Surge works
 
+## Trace one recording
+
+```mermaid
+flowchart LR
+  A[Owned game or simulated fixture] -->|JSONL| B[Capture manager]
+  B -->|Source bytes and manifest| C[(Recording)]
+  C -->|Bounded view| D[Python worker]
+  D <-->|Allowed messages| E[Electron main]
+  E <-->|Isolated preload| F[React replay]
+  F -->|Recording ID and sequence| E
+  D -->|Resolve against source| G[Investigation store]
+  G -->|Pinned snapshots| H[Offline HTML]
+  C -->|Verify fingerprints| G
+```
+
+Start at [ThreatTrace](../desktop/src/survive/ThreatTrace.jsx). It displays the result of a [pure grouping function](../desktop/src/survive/threat-trace.mjs) and routes each click through the existing replay selection. The trace is a view. The worker retrieves the original source record when the analyst attaches it.
+
+In [InvestigationManager](../survive_investigations.py), follow `attach` into `_material`. A card pins the original record with its source fingerprints. `resolve` returns the verified replay and exact row together. A changed recording blocks navigation. The stored card remains readable. `export` uses the selected revision's history and renders escaped text into a static document.
+
+Trial metadata is optional for individual replay. If it fails to load, study comparison stays unavailable. A missing trial could change a denominator. Missing events in a truncated view also leave the warning interval unavailable.
+
+## Other evidence paths
+
 The renderer displays a paged view of the investigation. The Electron main process owns native file dialogs, clipboard access, and the Python worker. The worker holds the datasets and returns bounded results over process pipes.
 
 The renderer cannot choose arbitrary filesystem paths or run commands. Every request is checked against an allowed operation. Investigation requests also require the current workspace revision; capture status and lifecycle use their own bounded commands. Replacing data or changing settings invalidates stale findings and comparison results.

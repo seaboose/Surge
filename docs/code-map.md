@@ -1,8 +1,8 @@
 # Source guide
 
 The repository contains the software implementation and its build support.
-Tests and historical validation material are distributed separately. The Windows package contains the required runtimes, game and application
-assets; development tools and private recordings stay outside that package.
+The [focused checks](../checks) run from this tree. The larger historical suite is separate. The Windows package contains the required runtimes, game and application
+assets. Development tools and private recordings stay outside that package.
 
 ## Follow one investigation
 
@@ -39,4 +39,4 @@ are retained in the separate validation kit.
 `scripts/build_windows_package.py` declares runtime modules;
 `scripts/release_files.py` selects publishable source. Read
 [runtime release scope](runtime-release-scope.md) before changing either list.
-The separate validation kit records the matching product fingerprint.
+The package manifest records the source commit and per-file fingerprints.

@@ -1,6 +1,7 @@
 """Exercise the release's example and report store without launching the game."""
 
 import json
+import shutil
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -30,8 +31,6 @@ class ReportTest(unittest.TestCase):
         return json.loads(self.reports.export(self.report)["json"])
 
     def test_unsupported_recording_is_listed_but_never_reinterpreted(self):
-        import shutil
-
         # The standard example itself is excluded from the saved recording list.
         recording = "a" * 32
         path = self.capture.recording_root / recording

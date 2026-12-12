@@ -1,0 +1,223 @@
+// Drive an extracted Windows package twice with one new profile. The save
+// picker is the only stub. Preserve the report and screenshots for review.
+const { _electron: electron } = require("playwright");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { tmpdir } = require("node:os");
+const version = require("../desktop/package.json").version;
+if (!process.argv[2])
+  throw new Error("Pass the path to an extracted Surge.exe");
+const executablePath = path.resolve(process.argv[2]);
+const out = fs.mkdtempSync(path.join(tmpdir(), "surge-review-"));
+const profile = path.join(out, "profile");
+const report = path.join(out, "trace.html");
+const errors = [];
+const env = { ...process.env };
+delete env.ELECTRON_RUN_AS_NODE;
+let app, page;
+const button = (name) =>
+  page.getByRole("button", { name, exact: typeof name === "string" });
+const click = (name) => button(name).click();
+async function shot(id) {
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: path.join(out, id + ".png") });
+}
+const dump = async () =>
+  console.log((await page.locator("body").innerText()).slice(-1500));
+async function open() {
+  app = await electron.launch({
+    executablePath,
+    args: ["--user-data-dir=" + profile],
+    cwd: path.dirname(executablePath),
+    chromiumSandbox: true,
+    env,
+  });
+  page = await app.firstWindow();
+  page.setDefaultTimeout(6500);
+  page.on("pageerror", (e) => errors.push(e.message));
+  await app.evaluate(({ BrowserWindow, dialog }, dest) => {
+    const w = BrowserWindow.getAllWindows()[0];
+    w.unmaximize();
+    w.setContentSize(1320, 840);
+    dialog.showSaveDialog = async () => ({ canceled: false, filePath: dest });
+  }, report);
+  await button("Review example").waitFor();
+  assert.equal(await app.evaluate(({ app }) => app.getVersion()), version);
+  assert.equal(
+    await page.locator(".home-shortcuts small").textContent(),
+    "v" + version,
+  );
+}
+(async () => {
+  console.log(out);
+  await open();
+  await shot("01-home");
+  await click("Review example");
+  const trace = page.getByRole("region", { name: "Threat history" });
+  await trace.getByText(/750 ms/).waitFor();
+  assert.match(await trace.locator("[aria-pressed=true]").innerText(), /#25/);
+  await page.locator('[data-impact="25"]').waitFor();
+  await shot("02-hit");
+  await trace.getByRole("button", { name: /#24/ }).click();
+  await page
+    .locator(".survive-inspector summary")
+    .filter({ hasText: "Raw source record" })
+    .click();
+  const raw = page.locator(".survive-inspector details[open] pre").last();
+  await raw.filter({ hasText: '"seq": 24' }).waitFor();
+  assert.equal(JSON.parse(await raw.innerText()).event, "threat_fire");
+  await raw.scrollIntoViewIfNeeded();
+  await shot("03-raw");
+  for (const [seq, event] of [
+    [15, "threat_warning"],
+    [25, "threat_hit"],
+    [24, "threat_fire"],
+  ]) {
+    await trace.getByRole("button", { name: new RegExp("#" + seq) }).click();
+    await raw.filter({ hasText: '"seq": ' + seq }).waitFor();
+    assert.equal(JSON.parse(await raw.innerText()).event, event);
+  }
+  await click("Add selection to investigation");
+  await page
+    .getByLabel("New investigation title", { exact: true })
+    .fill("Did the attack fire on the recorded hit tick?");
+  await page
+    .getByLabel("New investigation author", { exact: true })
+    .fill("Automated walkthrough");
+  await shot("04-create");
+  await click("Create investigation");
+  await page
+    .getByText("Evidence references verified", { exact: true })
+    .first()
+    .waitFor();
+  await shot("05-explain");
+  const go = async (label) =>
+    page.locator(".survive-workflow button").filter({ hasText: label }).click();
+  for (const [seq, count] of [
+    [25, 2],
+    [15, 3],
+  ]) {
+    await go("Review");
+    await trace.getByRole("button", { name: new RegExp("#" + seq) }).click();
+    await click("Add selection to investigation");
+    await page
+      .getByText(new RegExp(count + " items"))
+      .first()
+      .waitFor();
+  }
+  const write = async (tab, label, text) => {
+    await page.getByRole("tab", { name: tab, exact: true }).click();
+    await page.getByRole("textbox", { name: label, exact: true }).fill(text);
+  };
+  await write(
+    "Question",
+    "Investigation question",
+    "Did the attack fire on the recorded hit tick?",
+  );
+  await write(
+    "Observations",
+    "Observations",
+    "The warning appears at 1.300 s [E3]. Fire [E1] and hit [E2] are separate events at 2.050 s on tick 123.",
+  );
+  await write(
+    "Conclusion",
+    "Conclusion and limitations",
+    "The simulated warning lasted 750 ms before fire. These records cannot show when a person saw it or reacted.",
+  );
+  await page
+    .getByLabel("Revision reason", { exact: true })
+    .fill("Cite both events on the same tick.");
+  await click("Save revision");
+  await page
+    .getByText(/A new revision was saved/)
+    .first()
+    .waitFor();
+  await shot("06-conclusion");
+  await click("Continue to export");
+  await shot("07-export");
+  await click("Export investigation report");
+  await page
+    .getByText(/Portable investigation report exported/)
+    .first()
+    .waitFor();
+  const html = fs.readFileSync(report, "utf8");
+  assert.equal((html.match(/tick 123<\/p>/g) || []).length, 2);
+  for (const id of ["E1", "E2", "E3"])
+    assert(html.includes('href="#' + id + '"'));
+  assert(
+    html.includes("750 ms") &&
+      html.includes("simulated") &&
+      html.includes("Evidence verification: verified"),
+  );
+  await app.close();
+  app = null;
+  await open();
+  await click("Review example");
+  await page.locator(".threat-trace").waitFor();
+  await go("Explain");
+  const pick = page.getByRole("combobox", {
+    name: "Investigation",
+    exact: true,
+  });
+  const option = pick.locator("option").filter({ hasText: "Did the attack" });
+  await option.waitFor({ state: "attached" });
+  await pick.selectOption(await option.getAttribute("value"));
+  await page
+    .getByText("Evidence references verified", { exact: true })
+    .first()
+    .waitFor();
+  for (const [id, seq] of [
+    ["E1", 24],
+    ["E2", 25],
+    ["E3", 15],
+  ]) {
+    await click("Open " + id + " in replay");
+    await page
+      .locator(".threat-trace [aria-pressed=true]")
+      .filter({ hasText: "#" + seq })
+      .waitFor();
+    if (seq === 25) await page.locator('[data-impact="25"]').waitFor();
+    if (seq === 24) await shot("08-restored");
+    await go("Explain");
+  }
+  const startup = fs
+    .readFileSync(path.join(profile, "logs/startup.jsonl"), "utf8")
+    .trim()
+    .split(/\r?\n/)
+    .map(JSON.parse);
+  for (const phase of ["worker", "renderer"])
+    assert.equal(
+      startup.filter(
+        (r) =>
+          r.phase === phase && r.status === "ready" && r.version === version,
+      ).length,
+      2,
+    );
+  assert.deepEqual(errors, []);
+  const result = {
+    version,
+    executablePath,
+    report,
+    restart: true,
+    records: [24, 25, 15],
+    errors,
+  };
+  fs.writeFileSync(
+    path.join(out, "verified.json"),
+    JSON.stringify(result, null, 2),
+  );
+  console.log(result);
+})()
+  .catch(async (e) => {
+    console.error(e.message, errors);
+    fs.writeFileSync(path.join(out, "failure.txt"), String(e.stack));
+    if (page) {
+      await shot("error");
+      await dump();
+    }
+    process.exitCode = 1;
+  })
+  .finally(async () => {
+    if (app) await app.close();
+  });

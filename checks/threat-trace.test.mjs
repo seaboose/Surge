@@ -15,7 +15,9 @@ const [warning, fire, hit] = rows.filter((r) => r.related_id === "circle-1");
 
 test("a time cursor loses the fire record, a source sequence preserves it", () => {
   const byTime = new Map(rows.map((row) => [row.elapsed_s, row]));
+  assert.equal(byTime.get(warning.elapsed_s).seq, 16);
   assert.equal(byTime.get(fire.elapsed_s).seq, 25);
+  assert.equal(byTime.get(hit.elapsed_s).seq, 25);
   const trace = threatTrace(rows, fire);
   assert.deepEqual(
     trace.stages.map((row) => row.seq),

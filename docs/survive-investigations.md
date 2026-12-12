@@ -1,10 +1,12 @@
 # Evidence-linked investigations
 
 Open `Surge.exe` in the standalone product (`Start-Surge.cmd` in development) →
-**Survive sessions**. Open a finalized saved recording,
+**Review example** or **Try Demo → Survive**. Open a finalized recording,
 select an event or movement-rule interval, and choose **Add selection to investigation**. Create an
 investigation with a title and your local author label, then attach the selected
 evidence. Live recording remains independent while you inspect saved evidence.
+
+An empty report has no verified references. A verified card matches its source at the time of checking. Claims in the narrative still need independent review.
 
 The replay's **Add selection to investigation** action attaches immediately to a
 clean open report. Otherwise it pins the selected moment while you choose/create

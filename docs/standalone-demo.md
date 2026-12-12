@@ -1,8 +1,7 @@
 # Surge and Survive: standalone demonstration
 
 The [browser preview](https://seaboose.github.io/Surge/) is a guided screenshot
-tour. The steps below run the real Windows application and game. See the
-validation results (separate validation kit) for the tested package.
+tour of an earlier version. The steps below use the Windows application.
 
 Extract the entire combined Windows package into a new folder, then open
 **Surge.exe**. Keep its `resources` folder beside it. Unreal Editor, Python and
@@ -11,7 +10,7 @@ Shipping build with explicitly supported controlled practice modes.
 
 ## Try a recording
 
-1. Open **Try Demo → Survive**. Choose **Open example** for a short simulated recording.
+1. Choose **Review example**. The simulated recording opens at the hit. Compare Fire #24 with Hit #25 in **Threat history**.
 2. To collect your own round, enter an alias in **Play & record**, choose a practice profile, and select **Play and record trial**.
 3. In **Review**, select a timeline marker. The replay and evidence panel show that moment.
 4. Select **Add selection to investigation**. Create or choose an investigation, cite the evidence, and save your notes.

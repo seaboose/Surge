@@ -60,14 +60,14 @@ def inventory(root):
             for p in sorted(root.rglob("*")) if p.is_file()]
 
 
-def check_bundled_backend(app, work, python, command, *, skip=False, source_root=ROOT):
+def check_bundled_backend(app, work, python, command, *, skip=False, source_root=ROOT / "checks"):
     if skip:
         return dict(status="skipped", tests=0,
-                    reason="Explicit --without-backend-tests: validation files are distributed separately. This is not full qualification.")
+                    reason="Explicit --without-backend-tests: worker and evaluation checks omitted. This is not full qualification.")
     names = ("test_desktop_worker.py", "test_evaluation.py")
     # Missing validation files must never silently weaken the default build.
     if any(not (source_root / name).is_file() for name in names):
-        raise ValueError("Backend validation files are missing; restore the validation supplement or explicitly use --without-backend-tests.")
+        raise ValueError("Backend validation files are missing; restore the validation supplement in checks/ or explicitly use --without-backend-tests.")
     backend_tests = work / "backend-checks"
     (backend_tests / "verification/temporary-test-files").mkdir(parents=True)
     for name in names:
@@ -82,7 +82,8 @@ def check_bundled_backend(app, work, python, command, *, skip=False, source_root
         "sys.exit(0 if result.wasSuccessful() and result.testsRun==25 and not result.skipped else 1)"
     )
     command("existing_backend_on_bundled_python", [python, "-I", "-B", "-c", probe, app, backend_tests, json.dumps(BACKEND)], timeout=120)
-    return dict(status="passed", tests=25, source="validation supplement")
+    origin = "checks/" if source_root == ROOT / "checks" else "validation supplement"
+    return dict(status="passed", tests=25, source=origin)
 
 
 def extract_checked(archive, destination, deadline):
@@ -297,7 +298,7 @@ def run_builder(args):
         # Validate the existing ordinary capture/reader path using the packaged backend.
         probe = "import sys,json;sys.path.insert(0,sys.argv[1]);import desktop_worker,native_stream;w=desktop_worker.Workspace();s=native_stream.NativeSession('v2');s.ready.wait(5);import time;time.sleep(1.2);status=s.stop();rows=s.snapshot();assert status['state']=='stopped' and s.process.poll()==0,status;assert len(rows)>=4 and all(r.get('baseline_approved') is True and r.get('memory_matches') is True and r.get('protection_matches') is True for r in rows),rows;print(json.dumps({'backend':desktop_worker.__file__,'python':sys.executable,'samples':status['samples'],'observations':len(rows),'sample_exit_code':s.process.returncode}));w.close()"
         command("ordinary_packaged_sample", [py, "-I", "-B", "-c", probe, app], timeout=30)
-        # Validation stays outside the payload and may be supplied separately.
+        # Import the shipped modules with the embedded interpreter. Tests stay outside the payload.
         report["backend_validation"] = check_bundled_backend(
             app, work, py, command, skip=getattr(args, "without_backend_tests", False))
         licenses = payload / "licenses"
@@ -391,7 +392,7 @@ def main():
     parser.add_argument("--output-root", type=Path, default=ROOT / "verification/qualification")
     parser.add_argument("--cache", type=Path, default=ROOT / "verification/qualification/windows-package-cache")
     parser.add_argument("--allow-dirty", action="store_true", help="Development attempt only; final release requires clean committed source.")
-    parser.add_argument("--without-backend-tests", action="store_true", help="Explicit software-only build: skip the separate backend validation suite and record this limitation. Ordinary packaged capture checks still run.")
+    parser.add_argument("--without-backend-tests", action="store_true", help="Explicit software-only build: skip the packaged worker and evaluation checks and record this limitation. Ordinary packaged capture checks still run.")
     parser.add_argument("--survive-build", type=Path, help="Verified standalone attempt containing game/ and game-manifest.json; include the full Survive workflow.")
     parser.add_argument("--cmake", type=Path, help="Existing CMake executable for building the owned native demonstration.")
     parser.add_argument("--fetch-runtime", choices=("electron", "python"), help=argparse.SUPPRESS)

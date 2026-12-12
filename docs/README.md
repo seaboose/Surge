@@ -1,5 +1,6 @@
 # Documentation
 
+- [Case study and AI assistance](development-log.md)
 - [Build and run](development.md)
 - [Source guide](code-map.md)
 - [Architecture](architecture.md)
@@ -12,4 +13,4 @@
 - [Native collection](../native/README.md)
 - [Security](../SECURITY.md)
 
-Tests and detailed qualification records belong to the separate validation kit.
+Focused tests ship in [checks](../checks). Older research includes a [file timing study](insight-score-study.md) for a separate tool. That study does not describe a dependency of this desktop release.
