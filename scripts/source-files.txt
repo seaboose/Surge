@@ -17,6 +17,7 @@ checks/ghidra/teaching-ranges.txt
 checks/ghidra/teaching-samples.json
 checks/package.json
 checks/pnpm-lock.yaml
+checks/report-review.test.mjs
 checks/test_desktop_worker.py
 checks/test_evaluation.py
 checks/test_lab_comparison.py
@@ -59,7 +60,6 @@ desktop/src/case-workspace/CollectionPanel.jsx
 desktop/src/case-workspace/Compare.jsx
 desktop/src/case-workspace/DataView.jsx
 desktop/src/case-workspace/Details.jsx
-desktop/src/case-workspace/EntryChooser.jsx
 desktop/src/case-workspace/Evaluate.jsx
 desktop/src/case-workspace/Evidence.jsx
 desktop/src/case-workspace/Instruments.jsx
@@ -97,6 +97,7 @@ desktop/src/survive/ConstraintChart.jsx
 desktop/src/survive/InvestigationEvidence.jsx
 desktop/src/survive/InvestigationReadiness.jsx
 desktop/src/survive/RecordingPanel.jsx
+desktop/src/survive/ReplayControls.jsx
 desktop/src/survive/ReportEditor.jsx
 desktop/src/survive/ReviewViews.jsx
 desktop/src/survive/SelectedEvidence.jsx
@@ -107,6 +108,7 @@ desktop/src/survive/arena.css
 desktop/src/survive/investigation-model.mjs
 desktop/src/survive/replay-model.mjs
 desktop/src/survive/threat-trace.mjs
+desktop/src/survive/useReplayClock.jsx
 desktop/src/timeline-detail.css
 desktop/src/workspace.css
 desktop/startup.cjs

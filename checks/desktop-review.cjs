@@ -19,6 +19,8 @@ let app, page;
 const button = (name) =>
   page.getByRole("button", { name, exact: typeof name === "string" });
 const click = (name) => button(name).click();
+const go = async (label) =>
+  page.locator(".survive-workflow button").filter({ hasText: label }).click();
 async function shot(id) {
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: path.join(out, id + ".png") });
@@ -43,22 +45,43 @@ async function open() {
     dialog.showSaveDialog = async () => ({ canceled: false, filePath: dest });
   }, report);
   await button("Review example").waitFor();
+  const prefs = await app.evaluate(({ BrowserWindow }) => {
+    const { contextIsolation, nodeIntegration, sandbox } =
+      BrowserWindow.getAllWindows()[0].webContents.getLastWebPreferences();
+    return { contextIsolation, nodeIntegration, sandbox };
+  });
+  assert.deepEqual(prefs, {
+    contextIsolation: true,
+    nodeIntegration: false,
+    sandbox: true,
+  });
+  assert.equal(
+    await page.evaluate(() => typeof window.require === "undefined"),
+    true,
+  );
   assert.equal(await app.evaluate(({ app }) => app.getVersion()), version);
   assert.equal(
     await page.locator(".home-shortcuts small").textContent(),
     "v" + version,
   );
 }
-(async () => {
-  console.log(out);
-  await open();
+async function selectFireRecord() {
   await shot("01-home");
-  await click("Review example");
+  await button("Review example").focus();
+  await page.keyboard.press("Tab");
+  assert(
+    await button("Play & record").evaluate((b) => b === document.activeElement),
+  );
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Enter");
   const trace = page.getByRole("region", { name: "Threat history" });
   await trace.getByText(/750 ms/).waitFor();
   assert.match(await trace.locator("[aria-pressed=true]").innerText(), /#25/);
   await page.locator('[data-impact="25"]').waitFor();
   await shot("02-hit");
+  await trace.locator("summary").click();
+  await trace.getByText(/when a player saw/).waitFor();
+  await trace.locator("summary").click();
   await trace.getByRole("button", { name: /#24/ }).click();
   await page
     .locator(".survive-inspector summary")
@@ -78,6 +101,9 @@ async function open() {
     await raw.filter({ hasText: '"seq": ' + seq }).waitFor();
     assert.equal(JSON.parse(await raw.innerText()).event, event);
   }
+}
+async function createDraft() {
+  const trace = page.getByRole("region", { name: "Threat history" });
   await click("Add selection to investigation");
   await page
     .getByLabel("New investigation title", { exact: true })
@@ -92,8 +118,6 @@ async function open() {
     .first()
     .waitFor();
   await shot("05-explain");
-  const go = async (label) =>
-    page.locator(".survive-workflow button").filter({ hasText: label }).click();
   for (const [seq, count] of [
     [25, 2],
     [15, 3],
@@ -128,12 +152,24 @@ async function open() {
   await page
     .getByLabel("Revision reason", { exact: true })
     .fill("Cite both events on the same tick.");
+  const review = page.getByRole("checkbox", {
+    name: /I checked the citations/,
+  });
+  assert.equal(await review.isEnabled(), true);
+  // Exercise the reset without ever saving a human review.
+  await review.check();
+  await page
+    .getByLabel("Revision reason", { exact: true })
+    .fill("Check the warning interval against the two events.");
+  assert.equal(await review.isChecked(), false);
   await click("Save revision");
   await page
     .getByText(/A new revision was saved/)
     .first()
     .waitFor();
   await shot("06-conclusion");
+}
+async function exportDraft() {
   await click("Continue to export");
   await shot("07-export");
   await click("Export investigation report");
@@ -142,6 +178,7 @@ async function open() {
     .first()
     .waitFor();
   const html = fs.readFileSync(report, "utf8");
+  assert(html.includes("DRAFT"));
   assert.equal((html.match(/tick 123<\/p>/g) || []).length, 2);
   for (const id of ["E1", "E2", "E3"])
     assert(html.includes('href="#' + id + '"'));
@@ -150,19 +187,12 @@ async function open() {
       html.includes("simulated") &&
       html.includes("Evidence verification: verified"),
   );
-  await app.close();
-  app = null;
-  await open();
-  await click("Review example");
-  await page.locator(".threat-trace").waitFor();
-  await go("Explain");
-  const pick = page.getByRole("combobox", {
-    name: "Investigation",
-    exact: true,
-  });
-  const option = pick.locator("option").filter({ hasText: "Did the attack" });
-  await option.waitFor({ state: "attached" });
-  await pick.selectOption(await option.getAttribute("value"));
+}
+async function verifyRestoredLinks() {
+  await button("Resume report").waitFor();
+  await shot("08-home-report");
+  await click("Resume report");
+  assert.equal(await page.locator(".threat-trace").count(), 0);
   await page
     .getByText("Evidence references verified", { exact: true })
     .first()
@@ -181,6 +211,18 @@ async function open() {
     if (seq === 24) await shot("08-restored");
     await go("Explain");
   }
+}
+
+(async () => {
+  console.log(out);
+  await open();
+  await selectFireRecord();
+  await createDraft();
+  await exportDraft();
+  await app.close();
+  app = null;
+  await open();
+  await verifyRestoredLinks();
   const startup = fs
     .readFileSync(path.join(profile, "logs/startup.jsonl"), "utf8")
     .trim()

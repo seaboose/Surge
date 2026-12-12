@@ -49,7 +49,8 @@ export function WorkflowBar({ stage, onNavigate, hasRecording, hasReport }) {
           key={name}
           aria-current={stage === value ? "step" : undefined}
           disabled={
-            (value !== "play" && !hasRecording) ||
+            (value === "review" && !hasRecording) ||
+            (value === "explain" && !hasRecording && !hasReport) ||
             (value === "export" && !hasReport)
           }
           onClick={() => onNavigate(value)}

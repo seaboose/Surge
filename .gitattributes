@@ -2,6 +2,8 @@
 *.py text eol=lf
 *.cjs text eol=lf
 *.mjs text eol=lf
+*.java text eol=lf
+checks/ghidra/*.txt text eol=lf
 /scripts/*-files.txt text eol=lf
 *.jsx text eol=lf
 *.css text eol=lf

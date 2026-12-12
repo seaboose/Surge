@@ -217,24 +217,6 @@ nav.workspace-views {
   height: auto;
   min-height: 0;
 }
-.entry-chooser {
-  width: min(100%, 1040px);
-  padding-top: 18px;
-}
-.entry-choices {
-  gap: 12px;
-}
-.app:not(.at-home) .entry-choice {
-  min-height: 74px;
-  padding: 16px 20px;
-  border-radius: 5px;
-}
-.entry-choice strong {
-  font-size: 15px;
-}
-.entry-choice small {
-  font-size: 12px;
-}
 .app:not(.at-home) .capture-controls {
   width: 100%;
   max-width: 1040px;

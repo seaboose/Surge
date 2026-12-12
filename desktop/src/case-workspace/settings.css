@@ -164,13 +164,6 @@
   padding: 7px 14px;
   letter-spacing: 0.01em;
 }
-.home-demo-control svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-}
 html[data-reduced-motion="true"] *,
 html[data-reduced-motion="true"] *::before,
 html[data-reduced-motion="true"] *::after {
@@ -201,9 +194,6 @@ html[data-reduced-motion="true"] *::after {
   .home-shortcuts button {
     padding: 6px 9px;
     font-size: 12px;
-  }
-  .home-demo-control svg {
-    display: none;
   }
 }
 @media (forced-colors: active) {

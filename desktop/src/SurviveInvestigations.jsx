@@ -3,6 +3,7 @@ import "./investigation-flow.css";
 import {
   attachedEvidenceId,
   editableInvestigation,
+  editRevision,
   findVisitedEvidence,
   formatEvidenceNumber as number,
   reportReadiness,
@@ -38,6 +39,7 @@ async function api(method, args = {}) {
 }
 
 export default function SurviveInvestigations({
+  initialReportId = null,
   selection,
   onNavigateEvidence,
   leaveGuardRef,
@@ -103,7 +105,7 @@ export default function SurviveInvestigations({
     Number.isInteger(attachmentSelection.seq) &&
     attachmentSelection.finalized,
   );
-  const { readiness, ready, unresolvedCitations } = reportReadiness({
+  const { readiness, ready, canReview, unresolvedCitations } = reportReadiness({
     document,
     form,
     evidence,
@@ -310,6 +312,10 @@ export default function SurviveInvestigations({
     });
   }
 
+  useEffect(() => {
+    if (initialReportId) open(initialReportId);
+  }, [initialReportId]);
+
   async function navigate(evidence_id) {
     return operation(async () => {
       const target = await api("survive_investigation_resolve", {
@@ -345,7 +351,7 @@ export default function SurviveInvestigations({
   }
 
   function change(key, value) {
-    setForm((old) => ({ ...old, [key]: value }));
+    setForm((old) => editRevision(old, key, value));
   }
 
   function cite(evidence_id) {
@@ -841,6 +847,7 @@ export default function SurviveInvestigations({
                       )}
                       {!historical && (
                         <RevisionControls
+                          canReview={canReview}
                           form={form}
                           busy={busy}
                           dirty={dirty}

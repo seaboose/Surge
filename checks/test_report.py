@@ -1,6 +1,9 @@
 """Exercise the release's example and report store without launching the game."""
 
+from html.parser import HTMLParser
+import html
 import json
+import re
 import shutil
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -8,6 +11,22 @@ import unittest
 
 from survive_capture import CaptureManager
 from survive_investigations import InvestigationManager
+
+
+class ExportAudit(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.tags = set()
+        self.links = []
+        self.policy = ""
+
+    def handle_starttag(self, tag, attrs):
+        self.tags.add(tag)
+        for key, value in attrs:
+            if key in {"src", "href", "action"} or key.startswith("on"):
+                self.links.append((key, value))
+        if dict(attrs).get("http-equiv") == "Content-Security-Policy":
+            self.policy = dict(attrs)["content"]
 
 
 class ReportTest(unittest.TestCase):
@@ -65,6 +84,33 @@ class ReportTest(unittest.TestCase):
         for card in cards:
             target = self.reports.resolve(self.report, card["evidence_id"], 4)
             self.assertEqual(target["raw_record"], card["raw_record"])
+
+    def test_export_treats_notes_as_text_and_preserves_embedded_data(self):
+        self.attach(1, 24)
+        note = 'Lab <b>sample</b> & "control" [E1]'
+        sections = self.reports.open(self.report)["document"]["sections"]
+        self.save(dict(sections, observations=note))
+        export = self.reports.export(self.report)
+        audit = ExportAudit()
+        audit.feed(export["html"])
+        self.assertFalse({"b", "script", "iframe", "img", "object"} & audit.tags)
+        self.assertEqual(audit.links, [("href", "#E1")])
+        self.assertIn("default-src 'none'", audit.policy)
+        self.assertIn("form-action 'none'", audit.policy)
+        self.assertIn("&lt;b&gt;sample&lt;/b&gt;", export["html"])
+        raw = re.search(r'<pre id="surge-investigation-json">(.*?)</pre>', export["html"], re.S)
+        self.assertIsNotNone(raw)
+        embedded = json.loads(html.unescape(raw[1]))
+        self.assertEqual(embedded, json.loads(export["json"]))
+        self.assertEqual(embedded["document"]["sections"]["observations"], note)
+
+    def test_stale_writer_cannot_overwrite_another_revision(self):
+        self.attach(1, 24)
+        sections = self.reports.open(self.report)["document"]["sections"]
+        self.save(dict(sections, observations="Fire [E1]."))
+        with self.assertRaisesRegex(ValueError, "changed in another window"):
+            self.save(dict(sections, observations="Conflicting edit"))
+        self.assertEqual(self.exported()["document"]["sections"]["observations"], "Fire [E1].")
 
     def test_changed_source_blocks_navigation_but_retains_the_pin(self):
         self.attach(1, 24)

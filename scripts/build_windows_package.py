@@ -340,7 +340,7 @@ def run_builder(args):
                 shutil.copy2(item, destination)
         instructions = "Extract this whole folder, then open Surge.exe. No setup or developer tools are needed.\nRead docs/windows-package.md for instructions and limits. Cases stay in your Windows profile when replacing this folder.\n"
         if survive_build:
-            instructions += "Choose Review example to inspect a simulated hit. Try Demo opens live sources. See docs/standalone-demo.md for the walkthrough.\n"
+            instructions += "Choose Review example to inspect a simulated hit. Choose Play & record to collect a new round. See docs/standalone-demo.md for the walkthrough.\n"
             for name in ("standalone-demo.md", "survive-workflow.md", "survive-study.md", "survive-investigations.md"):
                 shutil.copy2(ROOT / "docs" / name, payload / "docs" / name)
         (payload / "OPEN-SURGE.txt").write_text(instructions, encoding="utf-8")

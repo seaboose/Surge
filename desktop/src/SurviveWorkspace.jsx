@@ -13,7 +13,9 @@ import {
   SessionSummary,
   MarkerTimeline,
 } from "./SurviveFlow";
-import { advanceReplay, clampTimelineRange } from "./survive-flow.mjs";
+import { useReplayClock } from "./survive/useReplayClock.jsx";
+import ReplayControls from "./survive/ReplayControls.jsx";
+import { clampTimelineRange } from "./survive-flow.mjs";
 import ResizableReview from "./ResizableReview";
 import "./survive-review.css";
 import { Info } from "./Info.jsx";
@@ -65,6 +67,7 @@ export default function SurviveWorkspace({
   onClose,
   onHome = onClose,
   startWithExample = false,
+  initialReportId = null,
   settings,
 }) {
   const [sources, setSources] = useState([]),
@@ -76,7 +79,6 @@ export default function SurviveWorkspace({
     [viewMode, setViewMode] = useState("live");
   const [paused, setPaused] = useState(false),
     [follow, setFollow] = useState(true),
-    [time, setTime] = useState(0),
     [fixedDomain, setFixedDomain] = useState("round");
   const [selectedSeq, setSelectedSeq] = useState(null),
     [constraintId, setConstraintId] = useState();
@@ -85,14 +87,12 @@ export default function SurviveWorkspace({
   const [attachRequest, setAttachRequest] = useState(null);
   const [investigationState, setInvestigationState] = useState(null);
   const [cardVisit, setCardVisit] = useState(null);
-  const [stage, setStage] = useState("play");
+  const [stage, setStage] = useState(initialReportId ? "explain" : "play");
   const [setupOpen, setSetupOpen] = useState(true);
   const [activeTrial, setActiveTrial] = useState(null);
   const [completedRecording, setCompletedRecording] = useState(null);
   const [lastStatusAt, setLastStatusAt] = useState(null);
   const [statusFailed, setStatusFailed] = useState(false);
-  const [playing, setPlaying] = useState(false);
-  const [playbackRate, setPlaybackRate] = useState(1);
   const workspaceRef = useRef(null);
   const attachedButton = useRef(null);
   const nextStageFocus = useRef(null);
@@ -119,8 +119,8 @@ export default function SurviveWorkspace({
   const capture = snapshot?.capture;
   const final = capture?.analysis_state === "complete";
   const duration = Math.max(0.001, lastViewTime(snapshot));
-  const playbackClock = useRef({ duration, rate: playbackRate });
-  playbackClock.current = { duration, rate: playbackRate };
+  const clock = useReplayClock(duration);
+  const { time, setTime, playing, setPlaying } = clock;
   const selectedTime = Math.min(Math.max(0, time), duration);
   const domain = useMemo(() => {
     if (fixedDomain === "round") return [0, duration];
@@ -295,38 +295,6 @@ export default function SurviveWorkspace({
       clearTimeout(timer);
     };
   }, [running, gameRunning]);
-
-  useEffect(() => {
-    if (!playing) return;
-    let frame, previous;
-    const tick = (now) => {
-      if (previous !== undefined) {
-        const delta = Math.max(0, (now - previous) / 1000);
-        setTime((value) =>
-          advanceReplay(
-            value,
-            delta,
-            playbackClock.current.rate,
-            playbackClock.current.duration,
-          ),
-        );
-      }
-      previous = now;
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    const hidden = () => {
-      if (document.hidden) setPlaying(false);
-    };
-    document.addEventListener("visibilitychange", hidden);
-    return () => {
-      cancelAnimationFrame(frame);
-      document.removeEventListener("visibilitychange", hidden);
-    };
-  }, [playing]);
-  useEffect(() => {
-    if (playing && time >= duration) setPlaying(false);
-  }, [time, duration, playing]);
 
   useEffect(() => {
     const recording_id = capture?.recording_id,
@@ -587,7 +555,13 @@ export default function SurviveWorkspace({
     setConstraintId(linked?.event_id);
   }
   function navigateStage(value) {
-    if (value !== "play" && !hasRecording) return;
+    if (value === "review" && !hasRecording) return;
+    if (
+      value === "explain" &&
+      !hasRecording &&
+      !investigationState?.investigationId
+    )
+      return;
     if (value === "export" && !investigationState?.investigationId) return;
     setNotice("");
     if (stage === "review" && value !== "review") {
@@ -951,96 +925,38 @@ export default function SurviveWorkspace({
                 <>
                   <MarkerTimeline
                     controls={
-                      <>
-                        <section
-                          className="survive-transport"
-                          aria-label="Shared time controls"
-                        >
-                          <div className="survive-controls survive-transport-row">
-                            <div className="survive-time-readout">
-                              <strong aria-label="Replay time">
-                                {number(selectedTime, 3)} s
-                              </strong>
-                              <span>/ {number(duration, 1)} s</span>
-                            </div>
-                            {(running || paused) && (
-                              <div className="survive-controls survive-record-actions">
-                                <button
-                                  disabled={
-                                    (!running && !paused) || viewMode !== "live"
-                                  }
-                                  aria-pressed={paused}
-                                  onClick={togglePause}
-                                >
-                                  {paused ? "Resume view" : "Pause view"}
-                                </button>
-                                <button
-                                  disabled={
-                                    !buffer.current ||
-                                    (follow && !paused && viewMode === "live")
-                                  }
-                                  onClick={resumeLive}
-                                >
-                                  Follow latest recording
-                                </button>
-                              </div>
-                            )}
-
+                      <ReplayControls
+                        clock={clock}
+                        selectedTime={selectedTime}
+                        duration={duration}
+                        capture={capture}
+                        isExample={isExample}
+                        busy={busy}
+                        constraints={constraints}
+                        chooseConstraint={chooseConstraint}
+                        togglePlayback={togglePlayback}
+                      >
+                        {(running || paused) && (
+                          <div className="survive-controls survive-record-actions">
                             <button
-                              className="survive-play-toggle primary"
-                              aria-pressed={playing}
-                              disabled={busy || !rows.length}
-                              onClick={togglePlayback}
+                              disabled={viewMode !== "live"}
+                              aria-pressed={paused}
+                              onClick={togglePause}
                             >
-                              {playing ? "Pause replay" : "Play replay"}
+                              {paused ? "Resume view" : "Pause view"}
                             </button>
-                            <label>
-                              Replay speed
-                              <select
-                                aria-label="Replay speed"
-                                value={playbackRate}
-                                onChange={(e) =>
-                                  setPlaybackRate(Number(e.target.value))
-                                }
-                              >
-                                <option value="0.5">0.5×</option>
-                                <option value="1">1×</option>
-                                <option value="2">2×</option>
-                              </select>
-                            </label>
                             <button
-                              className="survive-next-review"
                               disabled={
-                                !constraints.some((r) => r.status === "Review")
+                                !buffer.current ||
+                                (follow && !paused && viewMode === "live")
                               }
-                              onClick={() => {
-                                const reviews = constraints.filter(
-                                  (r) => r.status === "Review",
-                                );
-                                const next =
-                                  reviews.find(
-                                    (r) => r.elapsed_s > selectedTime + 0.001,
-                                  ) || reviews[0];
-                                if (next) chooseConstraint(next);
-                              }}
+                              onClick={resumeLive}
                             >
-                              Next review
+                              Follow latest recording
                             </button>
                           </div>
-                          <small>
-                            {capture?.analysis_state === "complete"
-                              ? "Complete-run analysis"
-                              : `Analysis ${capture?.analysis_state || "pending"}`}{" "}
-                            ·{" "}
-                            {capture?.completion ||
-                              "No game completion recorded"}{" "}
-                            ·{" "}
-                            {isExample
-                              ? "simulated example"
-                              : "local unsigned evidence"}
-                          </small>
-                        </section>
-                      </>
+                        )}
+                      </ReplayControls>
                     }
                     rows={rows}
                     selectedRecord={selectedRecord}
@@ -1100,15 +1016,6 @@ export default function SurviveWorkspace({
                     onSelect={chooseRecord}
                     truncated={snapshot?.view?.metadata?.display_truncated}
                   />
-                  <Inspector
-                    record={selectedRecord}
-                    rawRecord={inspectedRaw?.record}
-                    rawError={inspectedRaw?.error}
-                    constraint={selectedConstraint}
-                    capture={capture}
-                    metadata={snapshot?.view?.metadata}
-                    final={final}
-                  />
                   <div className="survive-evidence-action">
                     {attachedId ? (
                       <button
@@ -1133,6 +1040,15 @@ export default function SurviveWorkspace({
                       </button>
                     )}
                   </div>
+                  <Inspector
+                    record={selectedRecord}
+                    rawRecord={inspectedRaw?.record}
+                    rawError={inspectedRaw?.error}
+                    constraint={selectedConstraint}
+                    capture={capture}
+                    metadata={snapshot?.view?.metadata}
+                    final={final}
+                  />
                 </>
               }
             />
@@ -1144,6 +1060,7 @@ export default function SurviveWorkspace({
         hidden={!["explain", "export"].includes(stage)}
       >
         <SurviveInvestigations
+          initialReportId={initialReportId}
           selection={investigationSelection}
           onNavigateEvidence={navigateInvestigationEvidence}
           leaveGuardRef={investigationLeaveGuard}

@@ -423,7 +423,7 @@ export function PacketScene() {
           SURGE
         </h1>
         <p className="canopy-subtitle">
-          <span>Capture telemetry.</span> <span>Investigate behavior.</span>
+          <span>Investigate recorded game behavior.</span>
         </p>
       </div>
       <canvas

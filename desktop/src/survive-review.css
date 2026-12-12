@@ -235,12 +235,31 @@
   font-weight: normal;
   margin-left: 6px;
 }
+.threat-columns,
 .threat-trace button {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) 65px 40px 47px;
+  gap: 6px;
+  text-align: right;
+  padding: 6px 8px;
+}
+.threat-columns {
+  color: #9bb7c1;
+  font-size: 0.86rem;
+  border: 1px solid transparent;
+}
+.threat-columns span:first-child {
+  text-align: left;
+}
+.threat-timing {
+  margin-top: 10px;
+}
+.threat-timing summary {
+  cursor: pointer;
+  color: #9ae4d9;
+}
+.threat-trace button {
   width: 100%;
-  grid-template-columns: 1fr auto minmax(4ch, auto);
-  gap: 8px;
-  padding: 6px 9px;
   margin-top: 4px;
   font-variant-numeric: tabular-nums;
   text-align: right;

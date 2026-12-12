@@ -10,6 +10,12 @@ export default function ThreatTrace({ rows, selected, truncated, onSelect }) {
       <h3>
         Threat history <small>{trace.id}</small>
       </h3>
+      <div aria-hidden="true" className="threat-columns">
+        <span>Event</span>
+        <span>Game time</span>
+        <span>Tick</span>
+        <span>Record</span>
+      </div>
       {trace.stages.map((row) => (
         <button
           key={row.seq}
@@ -19,6 +25,15 @@ export default function ThreatTrace({ rows, selected, truncated, onSelect }) {
         >
           <span>{pretty(row.event.slice("threat_".length))}</span>
           <span>{number(row.elapsed_s, 3)} s</span>
+          <span
+            aria-label={
+              Number.isInteger(row.server_tick)
+                ? "Tick " + row.server_tick
+                : "Tick unavailable"
+            }
+          >
+            {Number.isInteger(row.server_tick) ? row.server_tick : "—"}
+          </span>
           <span>#{row.seq}</span>
         </button>
       ))}
@@ -28,10 +43,15 @@ export default function ThreatTrace({ rows, selected, truncated, onSelect }) {
           and fire interval.
         </p>
       ) : (
-        <p>
-          <strong>{trace.warningMs} ms</strong> from warning to fire. Player
-          reaction time is unknown.
-        </p>
+        <details className="threat-timing">
+          <summary>
+            <strong>{trace.warningMs} ms</strong> from warning to fire
+          </summary>
+          <p>
+            These timestamps describe the attack. They cannot tell us when a
+            player saw the warning or decided to move.
+          </p>
+        </details>
       )}
     </section>
   );
