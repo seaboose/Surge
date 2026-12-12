@@ -1,5 +1,7 @@
 # How Surge works
 
+I built this as a self-study project. The design question is how to keep a replay selection reproducible when multiple events have the same time.
+
 ## Trace one recording
 
 ```mermaid
@@ -16,6 +18,8 @@ flowchart LR
 ```
 
 Start at [ThreatTrace](../desktop/src/survive/ThreatTrace.jsx). It displays the result of a [pure grouping function](../desktop/src/survive/threat-trace.mjs) and routes each click through the existing replay selection. The trace is a view. The worker retrieves the original source record when the analyst attaches it.
+
+[ReplayControls](../desktop/src/survive/ReplayControls.jsx) handles user input. The [replay clock](../desktop/src/survive/useReplayClock.jsx) advances time. Neither can substitute a timestamp for a selected sequence. The [report model](../desktop/src/survive/investigation-model.mjs) controls when a user can record a review in the editor and clears it on edits. That flag describes an author's judgment. Verification compares a stored card with the original source.
 
 In [InvestigationManager](../survive_investigations.py), follow `attach` into `_material`. A card pins the original record with its source fingerprints. `resolve` returns the verified replay and exact row together. A changed recording blocks navigation. The stored card remains readable. `export` uses the selected revision's history and renders escaped text into a static document.
 

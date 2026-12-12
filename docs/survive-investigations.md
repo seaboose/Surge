@@ -1,7 +1,7 @@
 # Evidence-linked investigations
 
-Open `Surge.exe` in the standalone product (`Start-Surge.cmd` in development) →
-**Review example** or **Try Demo → Survive**. Open a finalized recording,
+I use this workflow to practice writing findings another person can check. Open `Surge.exe` in the standalone product (`Start-Surge.cmd` in development) →
+**Review example** or **Play & record**. Open a finalized recording,
 select an event or movement-rule interval, and choose **Add selection to investigation**. Create an
 investigation with a title and your local author label, then attach the selected
 evidence. Live recording remains independent while you inspect saved evidence.
@@ -18,11 +18,9 @@ and next steps. Insert references such as `[E1]` using the evidence cards. Readi
 the narrative makes those references navigable: a verified reference restores its
 recording, exact record, game time and selected movement rule in the replay.
 
-Save a revision with a short explanation of what changed. Drafts and Reviewed
-revisions are separate from detector outcomes. Reviewed requires evidence that
-currently verifies and a written conclusion; it does not mean the player was
-legitimate or the recording was complete. An incomplete recording can still be
-reviewed as incomplete. Attaching new evidence returns the investigation to Draft.
+Save a revision with a reason. In the editor, the review box requires a question and conclusion, verified sources and valid references covering every card. Select it only after reading the claim against its sources. Editing the narrative or even the revision reason resets the editor to Draft. Attaching evidence also starts a draft. **Resume report** on Home opens the latest available report.
+
+Review is a local assertion by the named author. It cannot authenticate that person or prove that the recording was complete. An incomplete recording can be reviewed as incomplete. Source changes can invalidate an earlier check. [Try a manual check](review-guide.md).
 
 ## Evidence and history
 

@@ -1,5 +1,9 @@
 # Documentation
 
+I use Surge to study game evidence on my own Windows machine. Start with one recorded event and decide whether the report follows from it.
+
+- [Manual review exercise and results](review-guide.md)
+- [Comparison with Ghidra on the owned lab](native-comparison.md)
 - [Case study and AI assistance](development-log.md)
 - [Build and run](development.md)
 - [Source guide](code-map.md)

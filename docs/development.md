@@ -1,14 +1,14 @@
 # Reproduce the investigation
 
-Run from the repository root. The focused checks need Python 3.11+ and Node 22.12+ on Windows. Use a local volume that permits hard links for exclusive report revisions. The tests use temporary recordings.
+These are the checks I use for my educational build. Run from the repository root. The focused checks need Python 3.11+ and Node 22.12+ on Windows. Use a local volume that permits hard links for exclusive report revisions. The tests use temporary recordings.
 
 ```powershell
-node --test checks/threat-trace.test.mjs
+node --test checks/threat-trace.test.mjs checks/report-review.test.mjs
 python -B -m unittest discover -s checks -v
 python -B scripts/check_release.py
 ```
 
-Expect four replay tests and 30 Python tests covering report behavior and the worker boundary. They run without installing packages or starting a game. The source check scans the reviewed file list and dependency pins. It cannot certify the absence of secrets. [What these tests measure](development-log.md)
+Expect seven Node tests and 35 Python tests covering report behavior and the worker boundary. They run without installing packages or starting a game. The source check scans the reviewed file list and dependency pins. It cannot certify the absence of secrets. [What these tests measure](development-log.md) · [Manual exercise](review-guide.md) · [Optional Ghidra comparison](native-comparison.md)
 
 ## Check a packaged app
 
@@ -19,7 +19,7 @@ pnpm --dir checks install --frozen-lockfile --ignore-scripts
 node checks/desktop-review.cjs 'C:\path\to\Surge.exe'
 ```
 
-The test supplies a temporary destination for the native save dialog. It drives the UI, restarts the application and follows each pinned citation. It prints the temporary directory containing the screenshots and exported draft. Inspect the HTML and the recorded sequences before accepting the result.
+The test supplies a temporary destination for the native save dialog. It checks renderer isolation settings and keyboard navigation. It edits the report after checking the review box to test that the change clears the check. It saves a draft and follows each citation after restart. It prints the temporary directory containing the screenshots and exported draft. Inspect the HTML and the recorded sequences before accepting the result.
 
 ## Work on the desktop
 

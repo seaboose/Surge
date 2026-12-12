@@ -126,7 +126,9 @@ docs/development-log.md
 docs/development.md
 docs/insight-score-study.md
 docs/landing-design.md
+docs/native-comparison.md
 docs/native-compatibility.md
+docs/review-guide.md
 docs/review.png
 docs/runtime-release-scope.md
 docs/standalone-demo.md

@@ -1,23 +1,27 @@
 # Surge
 
-Surge is a Windows desktop app for investigating recorded game behavior. Select an event in a replay and attach its source record to a report. Another reviewer can follow the citation back to that exact moment.
+**I built Surge for self-directed study of game security.** It's a Windows desktop app for investigating recorded game behavior. I wanted another person to be able to question a finding and get back to the exact event I used to make it.
 
-[Windows releases](https://github.com/seaboose/Surge/releases) · [Run the checks](docs/development.md) · [Architecture](docs/architecture.md) · [Development log and AI use](docs/development-log.md)
+[Windows releases](https://github.com/seaboose/Surge/releases) · [Run the checks](docs/development.md) · [Engineering decisions and AI use](docs/development-log.md) · [Source guide](docs/code-map.md)
 
-## Did the attack fire on the same tick it hit?
+## Did this attack fire on the same tick it hit?
 
-Extract the full **0.4.6 Windows x64** ZIP and open **Surge.exe**. Choose **Review example**. The app opens an eight-second simulation on the hit. No game installation or live capture is needed.
+Extract the **0.4.6 Windows x64** ZIP and open **Surge.exe**. Choose **Review example**. It starts on a hit in an eight-second simulated recording. You can also [read the original records](demos/survive/standard-example.jsonl) without installing anything.
 
-![Recorded hit with separate fire and hit events at the same time](docs/review.png)
+![Surge replay with Hit 25 selected. Fire 24 and Hit 25 both show 2.050 seconds and tick 123.](docs/review.png)
 
-In **Threat history**, switch between **Fire #24** and **Hit #25**. Both show 2.050 seconds. Expand **Raw source record** to check the event name and simulation tick. The warning at 1.300 seconds gives a 750 ms interval. What can that tell you about a player's reaction?
+**Fire #24** and **Hit #25** share a time and a tick. Click each row in **Threat history** and expand **Raw source record**. A timestamp alone loses the distinction. The warning came 750 ms before fire. Could I use that to say how quickly a person reacted? [Here is why I ruled that out.](docs/development-log.md)
 
-[Read the experiment and its limits](docs/development-log.md) or [inspect the raw recording](demos/survive/standard-example.jsonl).
+## Leave a finding someone else can check
 
-## Make the finding reviewable
+Select **Fire #24** and choose **Add selection to investigation**. Create a report. In Observations, cite the first card as `[E1]`. Save a draft with a revision reason. **Resume report** on Home brings it back after a restart. Open E1 in replay to check the original, or export a static HTML report that carries the selected snapshots.
 
-Choose **Add selection to investigation** and create a report. Cite the attached card as `[E1]` in Observations. Save the revision, then export the HTML. It contains the selected snapshots. Reopening their original replay requires the recording.
+A verified citation says the source still matches. Someone still has to read the claim. [Try the independent review exercise](docs/review-guide.md), including a harmless check on how exported notes display.
 
-**Survive** is the included game for collecting controlled observations. An optional C++ sample exercises a second source owned by the project. Surge has no enforcement role. A verified link describes consistency with a saved source. The analyst is responsible for the conclusion.
+## What I kept in scope
 
-[Walkthrough](docs/survive-workflow.md) · [Source guide](docs/code-map.md) · [Security boundaries](SECURITY.md) · [License](LICENSE) · [Notices](NOTICE.md)
+Survive is an included game for recording controlled rounds. A small optional Windows sample lets me [compare Surge with Ghidra](docs/native-comparison.md) where both can measure the same bytes. Ghidra found a third range that Surge never sampled. That gap belongs in the result.
+
+Surge makes no enforcement decisions. The desktop review path uses no AI service. I used Codex during development and recorded [what I verified myself](docs/review-guide.md#what-have-i-checked-myself).
+
+[Architecture](docs/architecture.md) · [Walkthrough](docs/survive-workflow.md) · [Security boundaries](SECURITY.md) · [License](LICENSE) · [Notices](NOTICE.md)

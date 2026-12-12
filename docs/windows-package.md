@@ -1,13 +1,14 @@
 # Run Surge on Windows
 
-Extract the complete Windows ZIP into a new local folder and open **Surge.exe**.
+This is my self-study build for examining game recordings. Extract the complete Windows ZIP into a new local folder and open **Surge.exe**.
 Keep all extracted files together. No Python, Node, compiler, or Unreal Editor
 installation is needed to run the complete package.
 
 - **Review example** opens a simulated hit without starting the game. Select the warning and fire records to inspect their time difference.
 - **Open evidence** imports supported records.
-- **Start capture → Owned process** captures the included process.
-- **Try Demo** contains Code integrity and Survive.
+- **Play & record** opens Survive for new and saved rounds.
+- **Resume report** returns to the most recent saved report when one exists.
+- **Native lab** opens collection for the included Windows sample.
 - **Tools → Case library** opens saved or portable cases.
 - **Home** returns without clearing evidence or stopping collection.
 
@@ -18,7 +19,7 @@ current capture window. These can represent different moments.
 
 The `demos/native` folder contains saved examples with their original provenance.
 Use **Case library → Open case file** to inspect one or **Import case** to add it
-to the library. No finding applies only to measured observations and ranges.
+to the library. A result of **No finding** applies only to measured observations and ranges.
 
 Cases, recordings, and reports are stored in the local user profile outside the
 application folder. Export important cases before replacing a package. Close
