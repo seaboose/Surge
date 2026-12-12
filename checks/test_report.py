@@ -29,6 +29,23 @@ class ReportTest(unittest.TestCase):
     def exported(self):
         return json.loads(self.reports.export(self.report)["json"])
 
+    def test_unsupported_recording_is_listed_but_never_reinterpreted(self):
+        import shutil
+
+        # The standard example itself is excluded from the saved recording list.
+        recording = "a" * 32
+        path = self.capture.recording_root / recording
+        shutil.copytree(self.capture.recording_root / self.recording, path)
+        manifest = path / "manifest.json"
+        data = json.loads(manifest.read_bytes())
+        data["capture"].update(recording_id=recording, profile_id="unknown")
+        manifest.write_text(json.dumps(data), encoding="utf-8")
+        before = manifest.read_bytes()
+        self.assertIs(self.capture.sessions()[0]["profile_supported"], False)
+        with self.assertRaises(ValueError):
+            self.capture.open(recording)
+        self.assertEqual(manifest.read_bytes(), before)
+
     def test_empty_draft_makes_no_verification_claim(self):
         self.assertEqual(self.exported()["verification"]["state"], "empty")
 

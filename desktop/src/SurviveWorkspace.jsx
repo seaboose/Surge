@@ -45,6 +45,22 @@ async function api(method, args = {}) {
   return reply.value;
 }
 
+// Trial metadata enriches the library. An incompatible study must never
+// suppress a recording or silently produce a comparison of a smaller cohort.
+async function loadLibrary() {
+  const [sources, sessions, study] = await Promise.all([
+    api("survive_sources"),
+    api("survive_sessions"),
+    api("survive_trials").catch((error) => ({ error: error.message })),
+  ]);
+  return {
+    sources: sources.sources || [],
+    sessions: sessions.sessions || [],
+    trials: study.trials || [],
+    error: study.error || "",
+  };
+}
+
 export default function SurviveWorkspace({
   onClose,
   onHome = onClose,
@@ -54,6 +70,7 @@ export default function SurviveWorkspace({
   const [sources, setSources] = useState([]),
     [sessions, setSessions] = useState([]),
     [trials, setTrials] = useState([]);
+  const [trialError, setTrialError] = useState("");
   const [active, setActive] = useState(null),
     [snapshot, setSnapshot] = useState(null),
     [viewMode, setViewMode] = useState("live");
@@ -206,32 +223,26 @@ export default function SurviveWorkspace({
     }
   }
 
+  function applyLibrary({ sources, sessions, trials, error }) {
+    setSources(sources);
+    setSessions(sessions);
+    setTrials(trials);
+    setTrialError(error);
+    if (error) setReport(null);
+  }
+
   async function refreshLists() {
-    const [a, b, c] = await Promise.all([
-      api("survive_sources"),
-      api("survive_sessions"),
-      api("survive_trials"),
-    ]);
-    setSources(a.sources || []);
-    setSessions(b.sessions || []);
-    setTrials(c.trials || []);
+    applyLibrary(await loadLibrary());
   }
 
   useEffect(() => {
     let alive = true;
     const initialEpoch = epoch.current;
-    Promise.all([
-      api("survive_sources"),
-      api("survive_sessions"),
-      api("survive_trials"),
-      api("survive_status", { after: 0 }),
-    ])
-      .then(([a, b, c, d]) => {
+    Promise.all([loadLibrary(), api("survive_status", { after: 0 })])
+      .then(([library, status]) => {
         if (!alive || initialEpoch !== epoch.current) return;
-        setSources(a.sources || []);
-        setSessions(b.sessions || []);
-        setTrials(c.trials || []);
-        if (d.capture) accept(d, true);
+        applyLibrary(library);
+        if (status.capture) accept(status, true);
         if (startWithExample) act("survive_template", {}, "open");
       })
       .catch((e) => {
@@ -709,7 +720,7 @@ export default function SurviveWorkspace({
       <WorkspaceHeader
         className="survive-header"
         title="Survive sessions"
-        subtitle="Play. Review evidence. Explain what you found."
+        subtitle="Trace a recorded event to the report that cites it."
         settings={settings}
         onHome={() => {
           if (investigationLeaveGuard.current()) onHome();
@@ -1145,17 +1156,28 @@ export default function SurviveWorkspace({
           onRequestStage={navigateStage}
         />
       </div>
-      <StudyComparison
-        sessions={namedSessions}
-        snapshot={snapshot}
-        load={api}
-        report={report}
-        trials={trials}
-        busy={busy}
-        running={running}
-        hidden={stage !== "review"}
-        onAction={act}
-      />
+      {trialError ? (
+        <div role="status" hidden={stage !== "review" && stage !== "play"}>
+          Study comparison is unavailable because the trial list could not be
+          read. Individual recordings can still be reviewed.{" "}
+          <details>
+            <summary>Study details</summary>
+            {trialError}
+          </details>
+        </div>
+      ) : (
+        <StudyComparison
+          sessions={namedSessions}
+          snapshot={snapshot}
+          load={api}
+          report={report}
+          trials={trials}
+          busy={busy}
+          running={running}
+          hidden={stage !== "review"}
+          onAction={act}
+        />
+      )}
     </div>
   );
 }
