@@ -210,6 +210,13 @@ export default function SurviveInvestigations({
       return;
     }
     setNewAttachment(pinned);
+    if (!document && !creating && choices.length === 0 && !lock.current) {
+      setCreating(true);
+      setNotice(
+        "Selection pinned. Name the report to save this record as evidence.",
+      );
+      return;
+    }
     if (!creating && attachedEvidenceId(evidence, pinned)) {
       setError("");
       setNotice("");
@@ -658,8 +665,8 @@ export default function SurviveInvestigations({
                 </span>
                 <Info label="Source verification">
                   Opening an investigation checks its linked records against
-                  their saved fingerprints. Open a verified reference to return
-                  to the original moment.
+                  their saved fingerprints. This checks source consistency. You
+                  still need to evaluate the interpretation.
                 </Info>
                 {document.status === "reviewed" &&
                   verification?.review_valid === false && (

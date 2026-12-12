@@ -68,7 +68,7 @@ export default function Welcome({ onLibrary, onCapture, libraryRefresh = 0 }) {
             <ActionIcon />
             <span className="landing-action-copy">
               <strong>Open evidence</strong>
-              <span>Import recorded data</span>
+              <span>Import a recording</span>
             </span>
           </Button>
           <Button
@@ -81,7 +81,7 @@ export default function Welcome({ onLibrary, onCapture, libraryRefresh = 0 }) {
             <ActionIcon capture />
             <span className="landing-action-copy">
               <strong>Start capture</strong>
-              <span>Record a controlled source</span>
+              <span>Choose a source</span>
             </span>
           </Button>
         </div>

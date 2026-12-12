@@ -55,6 +55,16 @@ export default function Arena({
     observer.observe(map.current);
     return () => observer.disconnect();
   }, []);
+  // Active threats end at the hit. Show the selected impact separately,
+  // using the recorded center instead of extending a simulated flight.
+  const impact =
+    exactRecord?.event === "threat_hit" &&
+    Number.isFinite(exactRecord.threat_x_cm) &&
+    Number.isFinite(exactRecord.threat_y_cm) &&
+    Number.isFinite(exactRecord.c) &&
+    exactRecord.c > 0
+      ? exactRecord
+      : null;
   const point = exactRecord || lastAt(points, time);
   const record = exactRecord || lastAt(rows, time);
   const width = Math.min(2600, 1200 * aspect);
@@ -330,6 +340,22 @@ export default function Arena({
             </title>
           </line>
         ))}
+        {impact && (
+          <circle
+            cx={x(impact.threat_x_cm)}
+            cy={y(impact.threat_y_cm)}
+            r={impact.c}
+            fill="#ed8752"
+            fillOpacity=".13"
+            stroke="#ffab75"
+            strokeWidth="4"
+            strokeDasharray="14 8"
+            pointerEvents="none"
+            data-impact={impact.seq}
+          >
+            <title>Recorded impact · #{impact.seq}</title>
+          </circle>
+        )}
         {[...threats].map(([id, { warning: r, fire }]) => {
           if (r.detail?.startsWith("circle"))
             return (
@@ -446,6 +472,9 @@ export default function Arena({
           ))}
       </svg>
       <small>
+        {impact && (
+          <strong>Recorded impact #{impact.seq} · dashed ring. </strong>
+        )}
         {point && time - point.elapsed_s > 0.15
           ? "Position unavailable at this time; showing the last observation. "
           : ""}

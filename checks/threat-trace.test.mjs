@@ -3,15 +3,24 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { threatTrace } from "../desktop/src/survive/threat-trace.mjs";
 
-const fixture = new URL("../demos/survive/standard-example.jsonl", import.meta.url);
-const rows = readFileSync(fixture, "utf8").trim().split(/\r?\n/).map(JSON.parse);
+const fixture = new URL(
+  "../demos/survive/standard-example.jsonl",
+  import.meta.url,
+);
+const rows = readFileSync(fixture, "utf8")
+  .trim()
+  .split(/\r?\n/)
+  .map(JSON.parse);
 const [warning, fire, hit] = rows.filter((r) => r.related_id === "circle-1");
 
 test("a time cursor loses the fire record, a source sequence preserves it", () => {
   const byTime = new Map(rows.map((row) => [row.elapsed_s, row]));
   assert.equal(byTime.get(fire.elapsed_s).seq, 25);
   const trace = threatTrace(rows, fire);
-  assert.deepEqual(trace.stages.map((row) => row.seq), [15, 24, 25]);
+  assert.deepEqual(
+    trace.stages.map((row) => row.seq),
+    [15, 24, 25],
+  );
   assert.equal(trace.warningMs, 750);
   assert.equal(trace.stages[1].event, "threat_fire");
   assert.equal(trace.stages[2].event, "threat_hit");
@@ -23,7 +32,10 @@ test("skip unrelated observations even when the clock or object ID matches", () 
     { ...hit, session_id: "different" },
     { ...hit, event: "ability_start" },
   ];
-  assert.deepEqual(threatTrace([...rows, ...unrelated], hit), threatTrace(rows, hit));
+  assert.deepEqual(
+    threatTrace([...rows, ...unrelated], hit),
+    threatTrace(rows, hit),
+  );
   assert.equal(threatTrace(rows, rows[0]), null);
 });
 

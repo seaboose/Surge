@@ -9,6 +9,7 @@ Setup-Surge.ps1
 Start-Surge.cmd
 Start-Surge.ps1
 chart.py
+checks/test_report.py
 checks/threat-trace.test.mjs
 comparison.py
 demos/native/README.md
