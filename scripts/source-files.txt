@@ -10,6 +10,7 @@ Start-Surge.cmd
 Start-Surge.ps1
 chart.py
 checks/desktop-review.cjs
+checks/desktop-scope.test.mjs
 checks/ghidra/SurgeLabRanges.java
 checks/ghidra/compare_lab.py
 checks/ghidra/observe_lab.py
@@ -23,6 +24,7 @@ checks/test_desktop_worker.py
 checks/test_evaluation.py
 checks/test_lab_comparison.py
 checks/test_report.py
+checks/test_source_scope.py
 checks/threat-trace.test.mjs
 comparison.py
 demos/native/README.md
@@ -173,7 +175,6 @@ scripts/check_release.py
 scripts/native_capture.py
 scripts/package_source.py
 scripts/process_runner.py
-scripts/product-files.txt
 scripts/release_files.py
 scripts/source-files.txt
 scripts/survive_package.py
