@@ -93,4 +93,18 @@ No. The first attempt didn't even open a window. The agent had set an optional l
 
 The second run used empty profile folders with only Windows directories on the app's search path. That helps rule out an accidental dependency on my development tools. This computer still has my drivers and system libraries installed. I want someone unfamiliar with the project to try it on another Windows setup before I make a broader compatibility claim.
 
+### Could a clean build still open the wrong library?
+
+Yes. I had two builds pointing at one profile. The smaller build could open individual supported recordings, but it couldn't compare trials because the list included newer formats. Hiding the unsupported rows would have made a partial study look complete.
+
+I tried separate copies first. The two compatible recordings opened with 2,761 and 2,794 records, and the comparison worked again. I kept the original profile intact and gave the experimental build its own full copy. This was a local change to my shortcuts and saved data. The Windows ZIP doesn't migrate anyone else's profile.
+
+### What stops an experiment from slipping into the release?
+
+I used to keep two nearly identical file lists. Only one decided what went in the source ZIP. A reviewer could have cloned a tracked file I never checked for export. I removed the extra list and made the [release check](../scripts/check_release.py) compare the remaining list with the Git index. Before staging the changes I ran it and saw both new tests missing from the index and the old list still tracked. After staging, all 240 paths agreed.
+
+I asked Codex to compare both installations and rebuild the renderer in a separate directory. All seven output files matched the installed build. The experimental build had 29 additional desktop operations. I kept a [test of the 57 operations in this version](../checks/desktop-scope.test.mjs) so the next addition will need an explicit review. A matching list won't catch a change to what an existing operation does. That's why I also checked what happens when the renderer supplies a file path to a dialog operation.
+
+The separate Ghidra exercise still belongs in the source. It lets me repeat a measurement and see where my collector missed data. The app doesn't start Ghidra or watch its projects.
+
 [Run the checks](development.md) · [Follow the code](architecture.md)

@@ -1,5 +1,13 @@
 # Source guide
 
+## How do I follow a single click?
+
+Start with [Fire #24 and Hit #25](../demos/survive/standard-example.jsonl#L25-L26). The [history](../desktop/src/survive/ThreatTrace.jsx) renders one button per sequence. In [replay selection](../desktop/src/survive/useReplaySelection.jsx#L35-L45) an explicit sequence wins over the playback clock. Try changing that priority in a disposable checkout and [run the desktop test](development.md#check-a-packaged-app) against a rebuilt package. The same-tick pair makes a mistaken selection visible.
+
+The [notebook](../desktop/src/survive/useInvestigation.jsx#L199-L209) sends the selected sequence when attaching a card. On return, the [resolver](../survive_investigations.py#L503-L533) checks the pinned source. The [report tests](../checks/test_report.py) cover both the round trip and a changed recording. Start there if the right row appeared in Review but the wrong evidence came back.
+
+## What's in this checkout?
+
 The repository contains the software implementation and its build support.
 The [focused checks](../checks) run from this tree. The larger historical suite is separate. The Windows package contains the required runtimes, game and application
 assets. Development tools and private recordings stay outside that package.
@@ -40,10 +48,8 @@ threat scheduling. The separate native demo starts at `native/owned_app.cpp` and
 The v3 movement adapter imports helpers from `prepare.py` and `prepare_v2.py`.
 Those files are active dependencies, not duplicate obsolete implementations.
 Both native DLL versions support owned demonstrations and baseline approval.
-The product interface uses Electron; development-only compatibility interfaces
-are retained in the separate validation kit.
+The desktop uses Electron. Older development interfaces remain in the separate validation kit.
 
-`scripts/build_windows_package.py` declares runtime modules;
-`scripts/release_files.py` selects publishable source. Read
+[The Windows builder](../scripts/build_windows_package.py) declares the runtime modules. [The source packager](../scripts/release_files.py) selects the files for publication. Read
 [runtime release scope](runtime-release-scope.md) before changing either list.
 The package manifest records the source commit and per-file fingerprints.
