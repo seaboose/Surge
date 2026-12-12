@@ -22,6 +22,6 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
-      - run: node --test checks/threat-trace.test.mjs checks/report-review.test.mjs
+      - run: node --test checks/threat-trace.test.mjs checks/report-review.test.mjs checks/session-model.test.mjs
       - run: python -B -m unittest discover -s checks -v
       - run: python -B scripts/check_release.py
