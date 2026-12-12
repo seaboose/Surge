@@ -28,6 +28,20 @@ python checks/ghidra/compare_lab.py checks/ghidra/teaching-ranges.txt checks/ghi
 
 Compare the [static rows](../checks/ghidra/teaching-ranges.txt) with the [observations](../checks/ghidra/teaching-samples.json). The saved DLL hash begins with `5ef3d12796c7`. A new link can change that hash. Always collect both sides again for a new build.
 
+## Did it hold up on the release ZIP?
+
+The Windows build at `a8a6425` produced a different DLL hash, starting with `f26bee7858ae`. I kept the earlier fixture intact. The agent measured the new DLL separately with Ghidra and the packaged collector. The same two ranges agreed in all five samples. The third still had no observations.
+
+I included the three static rows and ten observations in `Surge-0.4.6-comparison.json` beside the release archives. To check the summary, put a copy of that file in the source root and run this in PowerShell 7. This exercises only the saved measurements.
+
+```powershell
+$run = Get-Content -Raw ./Surge-0.4.6-comparison.json | ConvertFrom-Json
+$work = (New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid().ToString()))).FullName
+$run.static_lines | Set-Content -Encoding utf8 "$work/ranges.txt"
+$run.observations | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 "$work/samples.json"
+python checks/ghidra/compare_lab.py "$work/ranges.txt" "$work/samples.json"
+```
+
 ## Repeat it on the packaged teaching build
 
 Use PowerShell 7 from the source root. Set `$app` to the trusted extracted directory containing Surge.exe and `$ghidra` to a configured Ghidra 12.2 installation with its JDK available. Only the runtime step starts the included lab. No game or third-party sample is involved.

@@ -31,5 +31,5 @@ current session and the settings panel reports that they could not be saved.
 
 ## What did I exercise?
 
-The [desktop walkthrough](../checks/desktop-review.cjs) checks the main keyboard path and restores a saved report after restart. It doesn't assess whether the wording makes sense to a first-time user. That takes a [human review](review-guide.md).detection rules, or the meaning of existing evidence results.
+The [desktop walkthrough](../checks/desktop-review.cjs) checks the main keyboard path and restores a saved report after restart. It doesn't assess whether the wording makes sense to a first-time user. That takes a [human review](review-guide.md).
 

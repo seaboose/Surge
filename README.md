@@ -2,7 +2,7 @@
 
 **I built Surge for self-directed study of game security.** It's a Windows desktop app for investigating recorded game behavior. I wanted another person to be able to question a finding and get back to the exact event I used to make it.
 
-[Windows releases](https://github.com/seaboose/Surge/releases) · [Run the checks](docs/development.md) · [Engineering decisions and AI use](docs/development-log.md) · [Source guide](docs/code-map.md)
+[Windows releases](https://github.com/seaboose/Surge/releases) · [Checks and results](docs/development.md) · [Engineering decisions and AI use](docs/development-log.md) · [Source guide](docs/code-map.md)
 
 ## Did this attack fire on the same tick it hit?
 
