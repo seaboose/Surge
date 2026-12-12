@@ -7,7 +7,7 @@ export default function EntryChooser({ kind, onNative, onSurvive, working }) {
     ? [
         {
           label: "Survive",
-          description: "Gameplay detection in a controlled game.",
+          description: "Review a simulated hit or record your own game.",
           action: onSurvive,
           className: "entry-gameplay",
         },
@@ -40,7 +40,7 @@ export default function EntryChooser({ kind, onNative, onSurvive, working }) {
     >
       <p className="entry-chooser-intro">
         {demo
-          ? "Explore what Surge detects, and where its limits begin."
+          ? "Explore evidence from a controlled source."
           : "Choose a supported source."}
       </p>
       <div className="entry-choices">

@@ -15,6 +15,7 @@ function options(development = false, paths = {}) {
     sourcemap: development ? "linked" : false,
     sourcesContent: development,
     define: {
+      __SURGE_VERSION__: JSON.stringify(require("./package.json").version),
       "process.env.NODE_ENV": JSON.stringify(
         development ? "development" : "production",
       ),

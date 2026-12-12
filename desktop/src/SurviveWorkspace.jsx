@@ -21,6 +21,7 @@ import TrialControls, { RecordingLibrary } from "./survive/TrialControls.jsx";
 import RecordingPanel from "./survive/RecordingPanel.jsx";
 import StudyComparison from "./survive/StudyComparison.jsx";
 import Arena from "./survive/ArenaReplay.jsx";
+import ThreatTrace from "./survive/ThreatTrace.jsx";
 import Inspector from "./survive/SelectedEvidence.jsx";
 import {
   attachedEvidenceId,
@@ -47,6 +48,7 @@ async function api(method, args = {}) {
 export default function SurviveWorkspace({
   onClose,
   onHome = onClose,
+  startWithExample = false,
   settings,
 }) {
   const [sources, setSources] = useState([]),
@@ -230,6 +232,7 @@ export default function SurviveWorkspace({
         setSessions(b.sessions || []);
         setTrials(c.trials || []);
         if (d.capture) accept(d, true);
+        if (startWithExample) act("survive_template", {}, "open");
       })
       .catch((e) => {
         if (alive && initialEpoch === epoch.current) setError(e.message);
@@ -446,8 +449,13 @@ export default function SurviveWorkspace({
         setFixedDomain("round");
         resetViewMode("saved");
         setSnapshot(value);
-        setTime(viewRows(value)[0]?.elapsed_s || 0);
-        setSelectedSeq(null);
+        const records = viewRows(value);
+        const hit =
+          method === "survive_template"
+            ? records.find((row) => row.event === "threat_hit")
+            : null;
+        setTime(hit?.elapsed_s ?? records[0]?.elapsed_s ?? 0);
+        setSelectedSeq(hit?.seq ?? null);
         setConstraintId(undefined);
         setStage("review");
         setNotice("");
@@ -1075,6 +1083,12 @@ export default function SurviveWorkspace({
               }
               evidence={
                 <>
+                  <ThreatTrace
+                    rows={rows}
+                    selected={selectedRecord}
+                    onSelect={chooseRecord}
+                    truncated={snapshot?.view?.metadata?.display_truncated}
+                  />
                   <Inspector
                     record={selectedRecord}
                     rawRecord={inspectedRaw?.record}

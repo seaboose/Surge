@@ -219,3 +219,44 @@
     height: 220px;
   }
 }
+
+.threat-trace {
+  padding: 12px;
+  border: 1px solid #2c4248;
+  border-radius: 6px;
+  background: #0c151b;
+  overflow-wrap: anywhere;
+}
+.threat-trace h3 {
+  margin: 0 0 8px;
+}
+.threat-trace small {
+  color: #a9bdc4;
+  font-weight: normal;
+  margin-left: 6px;
+}
+.threat-trace button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 1fr auto minmax(4ch, auto);
+  gap: 8px;
+  padding: 6px 9px;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.threat-trace button span:first-child {
+  text-transform: capitalize;
+  text-align: left;
+}
+.threat-trace button[aria-pressed="true"] {
+  color: #d7fffa;
+  border-color: #63c8bd;
+  background: #123337;
+  box-shadow: inset 3px 0 #63c8bd;
+}
+.threat-trace p {
+  color: #b6c9cf;
+  margin: 9px 0 0;
+  line-height: 1.45;
+}

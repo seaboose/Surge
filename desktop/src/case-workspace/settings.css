@@ -144,10 +144,19 @@
 .settings-error {
   color: var(--ink);
 }
-.home-demo-control {
+.home-shortcuts {
   position: absolute;
   left: 28px;
   top: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.home-shortcuts small {
+  color: #a5b4ba;
+  font-variant-numeric: tabular-nums;
+}
+.home-shortcuts button {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -175,7 +184,7 @@ html[data-reduced-motion="true"] *::after {
   outline-offset: 4px;
 }
 @media (max-width: 950px) {
-  .home-demo-control {
+  .home-shortcuts {
     left: 16px;
   }
   .settings-panel {

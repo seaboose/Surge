@@ -8,6 +8,7 @@ Setup-Surge.ps1
 Start-Surge.cmd
 Start-Surge.ps1
 chart.py
+checks/threat-trace.test.mjs
 comparison.py
 demos/native/README.md
 demos/native/approved-update.case.json
@@ -87,10 +88,12 @@ desktop/src/survive/ReportEditor.jsx
 desktop/src/survive/ReviewViews.jsx
 desktop/src/survive/SelectedEvidence.jsx
 desktop/src/survive/StudyComparison.jsx
+desktop/src/survive/ThreatTrace.jsx
 desktop/src/survive/TrialControls.jsx
 desktop/src/survive/arena.css
 desktop/src/survive/investigation-model.mjs
 desktop/src/survive/replay-model.mjs
+desktop/src/survive/threat-trace.mjs
 desktop/src/timeline-detail.css
 desktop/src/workspace.css
 desktop/startup.cjs
@@ -104,6 +107,7 @@ docs/README.md
 docs/architecture.md
 docs/code-map.md
 docs/development.md
+docs/insight-score-study.md
 docs/landing-design.md
 docs/native-compatibility.md
 docs/runtime-release-scope.md

@@ -47,7 +47,8 @@ export default function App() {
   const [capture, setCapture] = useState(null);
   const [captureVisible, setCaptureVisible] = useState(false);
   const [captureDemo, setCaptureDemo] = useState(false);
-  const [surviveVisible, setSurviveVisible] = useState(false);
+  const [surviveEntry, setSurviveEntry] = useState(null);
+  const surviveVisible = surviveEntry !== null;
   const [libraryVisible, setLibraryVisible] = useState(false);
   const [saveVisible, setSaveVisible] = useState(false);
   const [savedNotice, setSavedNotice] = useState(null);
@@ -464,10 +465,11 @@ export default function App() {
   if (surviveVisible)
     return (
       <SurviveWorkspace
+        startWithExample={surviveEntry === "example"}
         settings={settings}
-        onClose={() => setSurviveVisible(false)}
+        onClose={() => setSurviveEntry(null)}
         onHome={() => {
-          setSurviveVisible(false);
+          setSurviveEntry(null);
           goHome();
         }}
       />
@@ -509,16 +511,27 @@ export default function App() {
           settings={settings}
           homeContent={
             atHome && (
-              <Button
-                className="home-demo-control"
-                disabled={working}
-                onClick={() => openEntry("demo")}
-              >
-                <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-                  <path d="M5 3 17 10 5 17Z" />
-                </svg>
-                Try Demo
-              </Button>
+              <div className="home-shortcuts">
+                <Button
+                  className="primary"
+                  disabled={working}
+                  onClick={() => setSurviveEntry("example")}
+                  title="Trace a hit in an eight-second simulated recording"
+                >
+                  Review example
+                </Button>
+                <Button
+                  className="home-demo-control"
+                  disabled={working}
+                  onClick={() => openEntry("demo")}
+                >
+                  <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                    <path d="M5 3 17 10 5 17Z" />
+                  </svg>
+                  Try Demo
+                </Button>
+                <small>v{__SURGE_VERSION__}</small>
+              </div>
             )
           }
         >
@@ -631,7 +644,7 @@ export default function App() {
             <Welcome
               onLibrary={() => setLibraryVisible(true)}
               onCapture={() => openEntry("capture")}
-              onDemo={() => openEntry("demo")}
+
               libraryRefresh={libraryRefresh}
             />
           )}
@@ -642,7 +655,7 @@ export default function App() {
                 setCaptureDemo(entry === "demo");
                 openCapture();
               }}
-              onSurvive={() => setSurviveVisible(true)}
+              onSurvive={() => setSurviveEntry("play")}
               working={working}
             />
           )}
