@@ -1,0 +1,49 @@
+name: Check a linked study folder
+on:
+  push:
+    branches: [codex/check-study-links]
+permissions:
+  contents: read
+jobs:
+  study:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: kit
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 39e912322def5212d2db52e71cb587850e5d372f
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Run the original test against the candidate without replacing application files
+        working-directory: candidate
+        shell: python
+        run: |
+          import hashlib
+          from pathlib import Path
+          import sys
+          import unittest
+          import zipfile
+
+          with zipfile.ZipFile("../kit/validation/Surge-validation-addon.zip") as archive:
+              test = archive.read("Surge/test_survive_study.py")
+          if hashlib.sha256(test).hexdigest() != "ab8e56130a10ad6bda3ca2408eaac8ec07ab3a161a3cc200aff5007e112387bf":
+              raise SystemExit("The original study test changed")
+          with Path("test_survive_study.py").open("xb") as target:
+              target.write(test)
+          sys.path.insert(0, str(Path.cwd()))
+          name = "test_survive_study.StudyTests.test_linked_trial_directory_is_rejected"
+          tests = unittest.defaultTestLoader.loadTestsFromName(name)
+          result = unittest.TextTestRunner(verbosity=2).run(tests)
+          if result.testsRun != 1 or result.skipped or not result.wasSuccessful():
+              raise SystemExit("The link check must run and pass")
