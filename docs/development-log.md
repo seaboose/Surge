@@ -1,8 +1,17 @@
 # How I tested a claim about one hit
 
-I'm doing this for self-directed learning. I wanted to practice defending a small security claim in front of someone who can inspect the same data. I used OpenAI Codex for implementation and for the first draft of these notes. I identify the manual check separately.
+I built this to teach myself how to explain a finding to someone who can check the same recording. I picked one hit because I thought it would be easy to describe. Then I tried to tell two events apart using the clock.
 
 ## December 12, 2026 · 0.4.6
+
+- **[The recording](#why-build-a-game-for-an-evidence-viewer)** — Why did I make a game for this? What happens if I look up a hit by time alone?
+- **[The claim](#can-i-trust-a-sentence-because-surge-verified-the-citation)** — How could a report pass every citation check and still be wrong about reaction time?
+- **[Automated tests](#which-checks-did-i-give-codex)** — What could I ask Codex to repeat? Where could we both make the same mistake?
+- **[The notebook](#why-did-i-take-two-menus-out)** — Can I find my place after a restart? What should happen to my approval if I edit a sentence?
+- **[The export](#what-did-i-ask-ai-to-test-at-the-security-boundary)** — What if my note looks like HTML?
+- **[The Ghidra comparison](#why-keep-ghidra-outside-the-application)** — Which part of the sample did my collector miss?
+- **[The release](#did-testing-a-new-profile-count-as-testing-a-clean-machine)** — Which saved data did I try? What do I still need to test on a different PC?
+- **[Linked folders](#did-the-folder-test-actually-run)** — If the test skipped on my PC, where could I run it?
 
 ### Why build a game for an evidence viewer?
 
@@ -12,7 +21,7 @@ The [eight-second fixture](../demos/survive/standard-example.jsonl) is simulated
 
 ### What breaks if I use time as the key?
 
-I asked the coding agent to work from the public release and keep the scope small. It found two events at 2.050 seconds. I kept a deliberately simple alternative in the [replay check](../checks/threat-trace.test.mjs) so a reviewer can see what goes wrong.
+Two events share the time 2.050 seconds. I kept a deliberately simple alternative in the [replay check](../checks/threat-trace.test.mjs) so a reviewer can see what goes wrong.
 
 | Requested event | Game time | Last record at that time | Exact sequence in this recording |
 | --- | ---: | --- | --- |
@@ -43,9 +52,9 @@ The [report check](../checks/test_report.py) writes a deliberately unsupported s
 
 I kept that third case as a passing test of a limitation. Automatically judging prose would be a different project. Surge now explains what the check covers on the exported page. A reviewer can open the raw records directly under the claim.
 
-### Where did I use AI?
+### Which checks did I give Codex?
 
-I chose to keep evidence review in Surge. Insight is a separate analysis project. I used OpenAI Codex as a coding agent. It inspected the public repository and the local experiments, wrote the changes and drove the Windows checks. It also drafted this entry. The agent saw the fixture before writing the test and had access to both the implementation and the assertions. That can hide shared mistakes.
+I gave Codex the repetitive work of reopening the same recording on Windows and checking where each citation landed after a restart. It also wrote code and drafted these notes. One limitation bothers me. Codex could see the fixture and the code when it wrote the tests. A mistaken assumption could show up on both sides and every test could still pass.
 
 One assumption failed immediately. The first desktop script looked for a report title field after pinning an event. The app was waiting for a dropdown choice. A new user with no reports now gets the creation form directly. The first restart test also reused a locator from the closed window. Fixing the test driver resolved that failure.
 
@@ -73,7 +82,9 @@ Yes. Editing reviewed text could carry its status into the next revision. I deci
 
 I wanted to know what happened when an analyst pasted text that looked like formatting. The [export test](../checks/test_report.py) passes a harmless bold tag through the real report store. It checks the parsed HTML for active elements and links, then compares the embedded data with the original note. Another test saves two changes against one revision. The stale writer has to fail without replacing the first edit.
 
-The agent also checked the running renderer's isolation settings. Those checks describe this window and these inputs. They can't establish that a desktop app is safe with an arbitrary file. I followed E1 in the sample export myself and found the fire event at tick 123 in the appendix. [My review sheet](review-guide.md) keeps the remaining manual checks open.
+Codex also checked the running renderer's isolation settings. Those checks describe this window and these inputs. They can't establish that a desktop app is safe with an arbitrary file.
+
+I followed E1 in an earlier draft myself and found the fire event at tick 123 in the appendix. I still need to try the current build with my own recording. [My review sheet](review-guide.md) keeps the remaining manual checks open.
 
 ### Why keep Ghidra outside the application?
 
@@ -106,5 +117,9 @@ I used to keep two nearly identical file lists. Only one decided what went in th
 I asked Codex to compare both installations and rebuild the renderer in a separate directory. All seven output files matched the installed build. The experimental build had 29 additional desktop operations. I kept a [test of the 57 operations in this version](../checks/desktop-scope.test.mjs) so the next addition will need an explicit review. A matching list won't catch a change to what an existing operation does. That's why I also checked what happens when the renderer supplies a file path to a dialog operation.
 
 The separate Ghidra exercise still belongs in the source. It lets me repeat a measurement and see where my collector missed data. The app doesn't start Ghidra or watch its projects.
+
+### Did the folder test actually run?
+
+On my PC, Windows wouldn't let the test create a symbolic link. That meant the check never reached the code I cared about. I asked Codex to run the original test against the same source on [hosted Windows and Linux](https://github.com/seaboose/Surge/actions/runs/49052776773). I made a skip count as a failure for that job. Both runs reached the check and passed.
 
 [Run the checks](development.md) · [Follow the code](architecture.md)
