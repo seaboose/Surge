@@ -6,7 +6,7 @@ I built a small game in Unreal Engine to test my own detection rules. In a scrip
 
 **[Follow the flagged step in your browser](https://seaboose.me/surge.html)**
 
-![Surge replay at 20.006 seconds. The selected step exceeded the walking limit, and the evidence panel points to records 689–692.](docs/surge-review.webp)
+![Surge replay at 20.006 seconds. The selected step exceeded the walking limit, and the evidence panel points to records 689–692.](https://raw.githubusercontent.com/seaboose/security-portfolio/c9e6c949ea904e00722670135eb56d33e9c443e7/assets/work/surge-review.webp)
 
 One question I want to explore is how AI assistance changes the way people play. Surge helps me collect and review evidence for that research. A recording alone cannot establish whether someone used AI.
 
