@@ -1,6 +1,6 @@
 # Security
 
-Surge processes local evidence. Treat imported files, field names, values, cases, and labels as untrusted input.
+I built Surge for self-directed study with locally recorded evidence. Treat imported files, field names, values, cases, and labels as untrusted input.
 
 - The Electron renderer is sandboxed, context-isolated, and has no Node access.
 - Navigation, new windows, network requests, and browser permissions are blocked.
@@ -15,8 +15,6 @@ Surge processes local evidence. Treat imported files, field names, values, cases
 
 Do not publish private evidence or raw test profiles. Saved cases include the original records. The repository excludes local datasets, environments, test profiles, and generated outputs by default.
 
-Validation tooling is separate from this software source distribution.
-Dependency changes require a lockfile update and validation against the matching
-kit. Never disable Electron isolation to work around a failing check.
+The [focused checks](checks) ship with the source. The [historical validation kit](docs/development.md) is separate. Dependency changes require a lockfile update and validation against the matching kit. Never disable Electron isolation to work around a failing check.
 
 If you find a vulnerability, contact the maintainer through the repository's private reporting option when available. Otherwise, open an issue describing the affected component without credentials, private records, or exploit details. This is a development project with no guaranteed response time.

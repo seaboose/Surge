@@ -68,8 +68,6 @@ export default function CollectionPanel({
   inspectedCurrentCapture,
   finalSnapshotOpen,
   onClose,
-  demoMode = false,
-  onSources,
 }) {
   const { state, run, capture, working } = useContext(Context);
   const running = capture?.state === "running";
@@ -116,7 +114,7 @@ export default function CollectionPanel({
     <section className="capture-controls" aria-label="Capture controls">
       <div className="capture-heading">
         <div>
-          <h2>{demoMode ? "Code integrity" : "Owned process"}</h2>
+          <h2>Native lab</h2>
           <p>Code integrity · approved baseline</p>
         </div>
         <div className="actions">
@@ -127,11 +125,6 @@ export default function CollectionPanel({
               title="Hide capture controls; keep the evidence open"
             >
               Hide capture controls
-            </Button>
-          )}
-          {onSources && (
-            <Button disabled={working} onClick={onSources}>
-              Sources
             </Button>
           )}
         </div>
@@ -241,11 +234,11 @@ export default function CollectionPanel({
             <div
               className="capture-snapshot-result"
               role="region"
-              aria-label={demoMode ? "Demo snapshot result" : "Snapshot result"}
+              aria-label="Snapshot result"
             >
               <strong>
                 {state.demo_result.expected
-                  ? `${demoMode ? "Expected demo result: all" : "All"} ${state.demo_result.ranges} configured ranges match the approved baseline.`
+                  ? `All ${state.demo_result.ranges} configured ranges match the approved baseline.`
                   : `Expected match not established: ${state.demo_result.review} need review · ${state.demo_result.unknown} unknown. Inspect the observations below.`}
               </strong>
               <span>
@@ -259,9 +252,7 @@ export default function CollectionPanel({
         </div>
       </div>
       <details className="capture-disclosure">
-        <summary>
-          {demoMode ? "About this demo and its results" : "About this source"}
-        </summary>
+        <summary>About this source</summary>
         <p>
           This built-in workflow captures observations from a controlled process
           launched by Surge.
@@ -286,37 +277,17 @@ export default function CollectionPanel({
           library. Export captured records saves the collection window as JSONL.
         </p>
       </details>
-      {demoMode && (
-        <details className="capture-disclosure capture-roadmap">
-          <summary>What I’m building next</summary>
-          <p>
-            I’m using Surge to learn how to make detection evidence clearer,
-            test its limits, and handle gaps honestly.
-          </p>
-          <p>
-            Next: selectable live scenarios. These are development targets, not
-            available controls.
-          </p>
-          <ul>
-            <li>
-              <strong>Changed code:</strong> capture a controlled change and
-              inspect the resulting review.
-            </li>
-            <li>
-              <strong>Missing evidence:</strong> show Unknown and recovery when
-              a range cannot be read.
-            </li>
-            <li>
-              <strong>Outside coverage:</strong> show a change the configured
-              ranges do not observe.
-            </li>
-          </ul>
-          <p>
-            Selected scenarios will describe the setup. Captured evidence will
-            determine the result.
-          </p>
-        </details>
-      )}
+      <details className="capture-disclosure">
+        <summary>What did Surge measure?</summary>
+        <p>
+          This lab samples two named ranges in the included teaching program. A
+          matching snapshot covers only those ranges at the observed times.
+        </p>
+        <p>
+          A third range, LabCodeTertiary, is outside this measurement. Check the
+          Ghidra comparison in the source guide to see the difference.
+        </p>
+      </details>
       <details className="capture-disclosure">
         <summary>Collection details</summary>
         {state.inspected_capture?.captured_at && (

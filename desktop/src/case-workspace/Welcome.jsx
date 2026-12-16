@@ -37,7 +37,13 @@ function CornerMarks() {
     </span>
   );
 }
-export default function Welcome({ onLibrary, onCapture, libraryRefresh = 0 }) {
+export default function Welcome({
+  onLibrary,
+  onExample,
+  onReport,
+  onCapture,
+  libraryRefresh = 0,
+}) {
   const { busy, working, run } = useContext(Context);
   const [library, libraryError] = useData(
     "library_list",
@@ -45,11 +51,24 @@ export default function Welcome({ onLibrary, onCapture, libraryRefresh = 0 }) {
     true,
     libraryRefresh,
   );
-  const recent = [...(library?.entries || [])].sort(
+  const [reports, reportError] = useData(
+    "survive_investigations",
+    {},
+    true,
+    libraryRefresh,
+  );
+  // The worker sorts saved reports by latest revision. Opening runs the
+  // normal source checks. This list supplies only a display title and ID.
+  const report = reports?.investigations?.[0];
+  const recentCase = [...(library?.entries || [])].sort(
     (a, b) => b.created.localeCompare(a.created) || a.id.localeCompare(b.id),
   )[0];
   const disabled = busy || working;
-  const openRecent = () => run("library_open", { id: recent.id });
+  const recent = report ? { name: report.title } : recentCase;
+  const openRecent = () =>
+    report
+      ? onReport(report.investigation_id)
+      : run("library_open", { id: recentCase.id });
   return (
     <section
       className="surge-opening luminous-opening landing-flow"
@@ -59,20 +78,20 @@ export default function Welcome({ onLibrary, onCapture, libraryRefresh = 0 }) {
         <PacketScene />
         <div className="packet-actions">
           <Button
-            aria-label="Open evidence"
+            aria-label="Review example"
             className="packet-action landing-open"
             disabled={disabled}
-            onClick={() => run("import", { role: "current" })}
+            onClick={onExample}
           >
             <CornerMarks />
             <ActionIcon />
             <span className="landing-action-copy">
-              <strong>Open evidence</strong>
-              <span>Import a file</span>
+              <strong>Review example</strong>
+              <span>Trace one hit</span>
             </span>
           </Button>
           <Button
-            aria-label="Start capture"
+            aria-label="Play & record"
             className="packet-action landing-capture"
             disabled={disabled}
             onClick={onCapture}
@@ -80,13 +99,16 @@ export default function Welcome({ onLibrary, onCapture, libraryRefresh = 0 }) {
             <CornerMarks />
             <ActionIcon capture />
             <span className="landing-action-copy">
-              <strong>Start capture</strong>
-              <span>Choose a source</span>
+              <strong>Play &amp; record</strong>
+              <span>New or saved rounds</span>
             </span>
           </Button>
         </div>
       </div>
-      <section className="landing-recent" aria-label="Recent cases">
+      <section
+        className="landing-recent"
+        aria-label={report ? "Recent report" : "Recent cases"}
+      >
         <svg
           className="landing-history-icon"
           viewBox="0 0 24 24"
@@ -100,10 +122,14 @@ export default function Welcome({ onLibrary, onCapture, libraryRefresh = 0 }) {
           <path d="M12 6V12L17 15" />
         </svg>
         <div className="landing-recent-summary">
-          <h2>Recent cases</h2>
+          <h2>{report ? "Recent report" : "Recent cases"}</h2>
+          {reportError && <p role="alert">{reportError}</p>}
+          {reports?.unavailable?.length > 0 && (
+            <p role="alert">Some reports could not be read.</p>
+          )}
           {libraryError && <p role="alert">{libraryError}</p>}
           {!library && !libraryError && <p role="status">Loading cases…</p>}
-          {library && !recent && <p>No saved cases yet.</p>}
+          {library && reports && !recent && <p>No saved cases yet.</p>}
           {recent && (
             <Button
               className="landing-recent-case"
@@ -128,7 +154,8 @@ export default function Welcome({ onLibrary, onCapture, libraryRefresh = 0 }) {
               disabled={disabled}
               onClick={openRecent}
             >
-              Resume <span aria-hidden="true">→</span>
+              {report ? "Resume report" : "Resume"}{" "}
+              <span aria-hidden="true">→</span>
             </Button>
           )}
           <Button

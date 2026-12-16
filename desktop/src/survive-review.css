@@ -219,3 +219,63 @@
     height: 220px;
   }
 }
+
+.threat-trace {
+  padding: 12px;
+  border: 1px solid #2c4248;
+  border-radius: 6px;
+  background: #0c151b;
+  overflow-wrap: anywhere;
+}
+.threat-trace h3 {
+  margin: 0 0 8px;
+}
+.threat-trace small {
+  color: #a9bdc4;
+  font-weight: normal;
+  margin-left: 6px;
+}
+.threat-columns,
+.threat-trace button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 65px 40px 47px;
+  gap: 6px;
+  text-align: right;
+  padding: 6px 8px;
+}
+.threat-columns {
+  color: #9bb7c1;
+  font-size: 0.86rem;
+  border: 1px solid transparent;
+}
+.threat-columns span:first-child {
+  text-align: left;
+}
+.threat-timing {
+  margin-top: 10px;
+}
+.threat-timing summary {
+  cursor: pointer;
+  color: #9ae4d9;
+}
+.threat-trace button {
+  width: 100%;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.threat-trace button span:first-child {
+  text-transform: capitalize;
+  text-align: left;
+}
+.threat-trace button[aria-pressed="true"] {
+  color: #d7fffa;
+  border-color: #63c8bd;
+  background: #123337;
+  box-shadow: inset 3px 0 #63c8bd;
+}
+.threat-trace p {
+  color: #b6c9cf;
+  margin: 9px 0 0;
+  line-height: 1.45;
+}

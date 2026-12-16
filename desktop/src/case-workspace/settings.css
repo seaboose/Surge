@@ -144,23 +144,25 @@
 .settings-error {
   color: var(--ink);
 }
-.home-demo-control {
+.home-shortcuts {
   position: absolute;
   left: 28px;
   top: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.home-shortcuts small {
+  color: #a5b4ba;
+  font-variant-numeric: tabular-nums;
+}
+.home-shortcuts button {
   display: flex;
   align-items: center;
   gap: 8px;
   min-height: 38px;
   padding: 7px 14px;
   letter-spacing: 0.01em;
-}
-.home-demo-control svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
 }
 html[data-reduced-motion="true"] *,
 html[data-reduced-motion="true"] *::before,
@@ -175,11 +177,23 @@ html[data-reduced-motion="true"] *::after {
   outline-offset: 4px;
 }
 @media (max-width: 950px) {
-  .home-demo-control {
+  .home-shortcuts {
     left: 16px;
   }
   .settings-panel {
     right: 16px;
+  }
+}
+@media (max-width: 510px) {
+  .home-shortcuts {
+    left: 8px;
+    gap: 6px;
+    flex-wrap: wrap;
+    max-width: calc(100% - 155px);
+  }
+  .home-shortcuts button {
+    padding: 6px 9px;
+    font-size: 12px;
   }
 }
 @media (forced-colors: active) {

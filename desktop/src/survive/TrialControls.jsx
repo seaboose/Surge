@@ -167,7 +167,10 @@ export function RecordingLibrary({
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
   const [feedback, setFeedback] = useState("");
-  const saved = sessions.filter((s) => !s.in_progress);
+  const saved = sessions.filter(
+    (s) => !s.in_progress && s.profile_supported !== false,
+  );
+  const incompatible = sessions.filter((s) => s.profile_supported === false);
   const value =
     choice ||
     (saved.find((s) => s.recording_id === selectedId)
@@ -240,6 +243,14 @@ export function RecordingLibrary({
             recording a game source.
           </Info>
         </summary>
+        {incompatible.length > 0 && (
+          <p>
+            {incompatible.length} saved{" "}
+            {incompatible.length === 1 ? "recording needs" : "recordings need"}{" "}
+            a different game profile. Open those rounds in the build that
+            recorded them. Their files are unchanged.
+          </p>
+        )}
         <div className="survive-controls">
           <Field
             label="Recording"
@@ -259,6 +270,19 @@ export function RecordingLibrary({
                     >
                       {s.display_name} · {pretty(s.state || "saved")} ·{" "}
                       {s.records ?? "?"} records
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              {incompatible.length > 0 && (
+                <optgroup label="Requires a different game profile">
+                  {incompatible.map((s) => (
+                    <option
+                      disabled
+                      key={s.recording_id}
+                      value={"unsupported:" + s.recording_id}
+                    >
+                      {s.display_name} · {s.records ?? "?"} records
                     </option>
                   ))}
                 </optgroup>

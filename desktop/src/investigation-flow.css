@@ -206,6 +206,27 @@
   margin-top: 16px;
   padding-top: 4px;
 }
+.analyst-review {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.survive-workspace .analyst-review label {
+  flex-direction: row;
+  display: flex;
+  gap: 8px;
+  align-items: start;
+}
+.analyst-review input[type="checkbox"] {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  accent-color: #6cc9bf;
+}
+.analyst-review small {
+  color: #adbfca;
+}
 .investigation-save-fields {
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);

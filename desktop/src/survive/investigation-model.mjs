@@ -54,6 +54,13 @@ export function findVisitedEvidence(
   );
 }
 
+// A sign-off applies only to the exact content the analyst saw.
+// Even a title, author or revision-note change starts a fresh draft.
+export function editRevision(form, key, value) {
+  if (key === "status") return { ...form, status: value };
+  return { ...form, [key]: value, status: "draft" };
+}
+
 export function reportReadiness({
   document,
   form,
@@ -66,7 +73,7 @@ export function reportReadiness({
     (
       Object.values(form?.sections || {})
         .join("\n")
-        .match(/\[E[1-9][0-9]*\]/g) || []
+        .match(/\[E[0-9]+\]/g) || []
     ).map((reference) => reference.slice(1, -1)),
   );
   const unresolvedCitations = [...citedIds].filter(
@@ -124,13 +131,30 @@ export function reportReadiness({
     },
     {
       label: "Analyst review",
-      pass: form?.status === "reviewed",
+      pass:
+        !dirty &&
+        form?.status === "reviewed" &&
+        verification?.review_valid === true,
       detail:
-        form?.status === "reviewed"
-          ? "Marked Reviewed by the named analyst; this is not a detector verdict."
-          : "Draft reports can be exported for further review.",
+        dirty || form?.status !== "reviewed"
+          ? "Draft reports remain available for review."
+          : verification?.review_valid
+            ? "The analyst recorded a review of this revision."
+            : "Recheck the linked records before relying on this revision.",
     },
   ];
   const ready = readiness.every((item) => item.pass);
-  return { readiness, ready, unresolvedCitations };
+  const canReview =
+    sourcesVerified &&
+    !uncitedEvidence.length &&
+    !unresolvedCitations.length &&
+    Boolean(form?.sections.question.trim() && form?.sections.conclusion.trim());
+  return { readiness, ready, canReview, unresolvedCitations };
+}
+
+export function recordingCaption(record) {
+  const id = record.recording_id.slice(0, 12);
+  return record.display_name && record.display_name !== id
+    ? `${record.display_name} (${id})`
+    : id;
 }

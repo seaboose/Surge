@@ -248,63 +248,6 @@
     min-height: 44px;
   }
 }
-.entry-chooser {
-  width: min(100%, 760px);
-  margin: 24px auto;
-}
-.entry-chooser-intro {
-  font-size: 1rem;
-  color: var(--muted);
-  margin: 0 0 24px;
-  line-height: 1.5;
-}
-.entry-choices {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.entry-choice {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  min-height: 108px;
-  width: 100%;
-  padding: 22px 26px;
-  text-align: left;
-  border-radius: var(--glass-radius);
-  background: var(--glass-sheen), var(--glass-fill);
-  border-color: var(--glass-edge);
-  box-shadow: var(--glass-inset);
-}
-.entry-choice > span:first-child {
-  min-width: 0;
-}
-.entry-choice strong {
-  display: block;
-  font-size: 1.2rem;
-  font-weight: 500;
-  margin-bottom: 8px;
-  color: var(--ink);
-}
-.entry-choice small {
-  display: block;
-  font-size: 0.93rem;
-  line-height: 1.5;
-  color: var(--muted);
-  overflow-wrap: anywhere;
-}
-.entry-choice-arrow {
-  flex-shrink: 0;
-  font-size: 1.4rem;
-  color: var(--muted);
-}
-.entry-chooser-note {
-  color: var(--muted);
-  font-size: 0.86rem;
-  line-height: 1.5;
-  margin: 26px 0 0;
-}
 @media (max-width: 620px) {
   .landing-recent {
     margin-top: 26px;
@@ -313,13 +256,6 @@
     flex-wrap: wrap;
     gap: 3px 12px;
     padding: 8px 2px;
-  }
-  .entry-chooser {
-    margin: 16px auto;
-  }
-  .entry-choice {
-    padding: 18px;
-    gap: 12px;
   }
 }
 @media (pointer: coarse) {
@@ -388,7 +324,7 @@
 .app:has(.landing-flow) > footer[data-quiet="true"] {
   display: none;
 }
-.app:has(.landing-flow) .home-demo-control,
+.app:has(.landing-flow) .home-shortcuts button,
 .app:has(.landing-flow) .instrument-trigger,
 .app:has(.landing-flow) .settings-trigger {
   border-radius: 6px;

@@ -142,7 +142,6 @@ export default function DataView({ active }) {
     setupPosition,
     mappingUndo,
     showCapture,
-    showLibrary,
   } = useContext(Context);
   const [optionsOpen, setOptionsOpen] = useState(
     () =>
@@ -224,7 +223,7 @@ export default function DataView({ active }) {
           <Button onClick={() => run("import", { role: "current" })}>
             Import evidence
           </Button>
-          <Button onClick={showCapture}>Try Demo</Button>
+          <Button onClick={showCapture}>Native lab</Button>
         </div>
         {mappingUndo && (
           <Button

@@ -436,7 +436,10 @@ class InvestigationManager:
             counts[state] += 1
             results.append({"evidence_id": card["evidence_id"], "state": state, "message": message})
         valid = bool(doc["evidence"]) and counts["verified"] == len(doc["evidence"])
-        return {"checked_utc": _now(), "state": "verified" if not doc["evidence"] or valid else "attention",
+        state = "verified" if valid else "attention"
+        if not doc["evidence"]:
+            state = "empty"
+        return {"checked_utc": _now(), "state": state,
                 "items": results, "counts": counts, "review_valid": doc["status"] == "reviewed" and valid}
 
     def open(self, investigation_id, revision=None):
@@ -543,31 +546,130 @@ class InvestigationManager:
         if examples:
             payload["limits"].insert(0, "The standard example uses simulated movement created to demonstrate evidence review.")
         structured = json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False)
-        escape = lambda value: html.escape(str(value), quote=True)
-        sections = []
-        for name in SECTIONS:
-            body = escape(doc["sections"][name])
-            body = re.sub(r"\[(E[0-9]+)\]", lambda m: '<a href="#' + m.group(1) + '">[' + m.group(1) + ']</a>', body)
-            sections.append('<section><h2>' + escape(name.replace("_", " ").title()) + '</h2><div class="narrative">' + (body or "Not supplied.") + '</div></section>')
-        cards = []
-        for card in doc["evidence"]:
-            state = next(item for item in verification["items"] if item["evidence_id"] == card["evidence_id"])
-            constraint = card["constraint"]
-            details = '<p>Recorded event: ' + escape(card["raw_record"].get("event")) + ' · ' + _display_number(card["time_s"]) + ' s · sequence ' + str(card["seq"]) + '</p>'
-            if card["evidence_id"] in examples:
-                details = '<p><strong>Simulated standard example</strong></p>' + details
-            if constraint:
-                details += '<p>Rule: ' + escape(constraint.get("constraint")) + ' · outcome: ' + escape(constraint.get("status")) + '</p>'
-                details += '<p>Observed ' + _display_number(constraint.get("observed")) + ' / allowed ' + _display_number(constraint.get("allowed")) + ' ' + escape(constraint.get("unit")) + ' · coverage: ' + escape(constraint.get("coverage")) + '</p>'
-            details += '<p>Summary numbers are rounded to 3 decimal places; exact original values remain in the records and structured appendix.</p>'
-            if constraint:
-                start = card["interval_start_record"]
-                end = card["raw_record"]
-                dx, dy = end["x_cm"] - start["x_cm"], end["y_cm"] - start["y_cm"]
-                norm = max(abs(dx), abs(dy), 1)
-                ex, ey = 150 + 90 * dx / norm, 100 - 70 * dy / norm
-                details += f'<svg viewBox="0 0 300 200" role="img" aria-label="Selected interval endpoint displacement, not a reconstructed path"><line x1="150" y1="100" x2="{ex:.3f}" y2="{ey:.3f}" stroke="#087b8c" stroke-width="3"/><circle cx="150" cy="100" r="5" fill="#222"/><circle cx="{ex:.3f}" cy="{ey:.3f}" r="5" fill="#087b8c"/></svg><p>Interval endpoint displacement; this line does not establish the path between samples.</p>'
-            cards.append('<section class="evidence" id="' + card["evidence_id"] + '"><h2>' + card["evidence_id"] + ' — measured evidence snapshot</h2><p><strong>' + escape(state["state"].upper()) + '</strong>: ' + escape(state["message"]) + '</p>' + details + '<p>Recording ' + escape(card["recording_id"]) + ' · session ' + escape(card["session_id"]) + '</p><p>Completion: ' + escape(card["capture"].get("completion") or "partial / unavailable") + '; analysis: ' + escape(card["capture"].get("analysis_state")) + '</p><details><summary>Exact records, rule and fingerprints</summary><pre>' + escape(json.dumps(card, ensure_ascii=False, indent=2, allow_nan=False)) + '</pre></details></section>')
-        history = ''.join('<tr>' + ''.join('<td>' + escape(item[key]) + '</td>' for key in ("revision", "updated_utc", "author", "status", "change_reason")) + '</tr>' for item in doc["history"] if item["revision"] <= doc["revision"])
-        output = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; base-uri \'none\'; form-action \'none\'"><title>' + escape(doc["title"]) + '</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:1000px;margin:36px auto;padding:0 24px;color:#182832;background:#fff}h1,h2{line-height:1.2}section{margin:24px 0;padding:16px;border:1px solid #bfcbd0;border-radius:6px}.narrative{white-space:pre-wrap;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}table{border-collapse:collapse;width:100%}td,th{padding:8px;border:1px solid #cdd5d9;text-align:left}svg{width:260px;max-width:100%;height:170px;background:#f2f6f7}.warning{padding:12px;background:#fff0d5}a{color:#075f87}@media print{body{margin:0;max-width:none}section{break-inside:avoid}details>pre{display:block}svg{height:110px}}</style></head><body><h1>' + escape(doc["title"]) + '</h1><p>Surge investigation · revision ' + str(doc["revision"]) + ' · ' + escape(doc["status"].upper()) + '</p><p>Author label: ' + escape(doc["author"]) + ' · saved ' + escape(doc["updated_utc"]) + '</p><p class="warning">Evidence verification: ' + escape(verification["state"]) + '. Reviewed means analyst review, not proof of legitimate play. ' + ("A previously reviewed revision now requires attention. " if doc["status"] == "reviewed" and not verification["review_valid"] else "") + 'Facts below are pinned snapshots; analyst narrative is separate.</p><h2>Analyst narrative</h2>' + ''.join(sections) + '<h2>Evidence appendix</h2>' + (''.join(cards) or '<p>No evidence attached.</p>') + '<h2>Revision history through this export</h2><table><thead><tr><th>Revision</th><th>Time</th><th>Author label</th><th>Status</th><th>Reason</th></tr></thead><tbody>' + history + '</tbody></table><h2>Scope and limitations</h2><ul>' + ''.join('<li>' + escape(item) + '</li>' for item in payload["limits"]) + '</ul><details><summary>Structured export with exact evidence snapshots</summary><pre id="surge-investigation-json">' + escape(structured) + '</pre></details></body></html>'
-        return {"html": output, "json": structured, "filename": "surge-investigation-" + investigation_id + "-r" + str(doc["revision"]) + ".html", **opened}
+        output = _report_html(payload, structured)
+        filename = f"surge-investigation-{investigation_id}-r{doc['revision']}.html"
+        return {"html": output, "json": structured, "filename": filename, **opened}
+
+
+# The report is self-contained. Never interpolate operator text or source fields
+# directly into markup. The only generated links point at validated evidence IDs.
+def _escape(value):
+    return html.escape(str(value), quote=True)
+
+
+def _narrative(sections):
+    def cite(match):
+        name = match.group(1)
+        return f'<a href="#{name}">[{name}]</a>'
+
+    parts = []
+    for name in SECTIONS:
+        body = re.sub(r"\[(E[0-9]+)\]", cite, _escape(sections[name]))
+        if body.strip():
+            title = name.replace("_", " ").title()
+            parts.append(f'<section><h3>{title}</h3><div class="narrative">{body}</div></section>')
+    return "".join(parts) or "<p>No analyst notes in this revision.</p>"
+
+
+def _movement_detail(card):
+    rule = card["constraint"]
+    if not rule:
+        return ""
+    start, end = card["interval_start_record"], card["raw_record"]
+    dx, dy = end["x_cm"] - start["x_cm"], end["y_cm"] - start["y_cm"]
+    scale = max(abs(dx), abs(dy), 1)
+    x, y = 150 + 90 * dx / scale, 100 - 70 * dy / scale
+    return f"""
+    <p>Rule <strong>{_escape(rule.get('constraint'))}</strong> · {_escape(rule.get('status'))}</p>
+    <p>Observed {_display_number(rule.get('observed'))} / allowed {_display_number(rule.get('allowed'))} {_escape(rule.get('unit'))}
+    · coverage {_escape(rule.get('coverage'))}</p>
+    <svg viewBox="0 0 300 200" role="img" aria-label="Displacement between the two sampled endpoints">
+      <line x1="150" y1="100" x2="{x:.3f}" y2="{y:.3f}" stroke="#087b8c" stroke-width="3"/>
+      <circle cx="150" cy="100" r="5" fill="#222"/>
+      <circle cx="{x:.3f}" cy="{y:.3f}" r="5" fill="#087b8c"/>
+    </svg>
+    <p>The line connects the two samples. The path between them is unknown.</p>"""
+
+
+def _card_html(card, check):
+    event = card["raw_record"]
+    capture = card["capture"]
+    label = ""
+    if capture.get("provenance") == "simulated_standard_example":
+        label = "<p><strong>Simulated standard example</strong></p>"
+    snapshot = json.dumps(card, ensure_ascii=False, indent=2, allow_nan=False)
+    return f"""
+    <section class="evidence" id="{_escape(card['evidence_id'])}">
+      <h3>{_escape(card['evidence_id'])} · {_escape(event.get('event'))}</h3>
+      {label}
+      <p>{_display_number(card['time_s'])} s · sequence {card['seq']} · tick {_escape(event.get('server_tick', 'unavailable'))}</p>
+      <p><strong>{_escape(check['state'].upper())}</strong> · {_escape(check['message'])}</p>
+      {_movement_detail(card)}
+      <p>Recording {_escape(card['recording_id'])} · session {_escape(card['session_id'])}</p>
+      <p>Completion {_escape(capture.get('completion') or 'partial / unavailable')}
+      · analysis {_escape(capture.get('analysis_state'))}</p>
+      <details><summary>Exact records, rule and fingerprints</summary><pre>{_escape(snapshot)}</pre></details>
+    </section>"""
+
+
+_REPORT_CSS = """
+body { font: 16px/1.5 system-ui, sans-serif; max-width: 56rem; margin: 2rem auto;
+       padding: 0 1.25rem; color: #182832; overflow-wrap: anywhere }
+h1,h2,h3 { line-height: 1.2 }
+h2 { margin-top: 2rem; border-top: 1px solid #bfcbd0; padding-top: 1rem }
+h3, a { color: #005e70 }
+.narrative, pre { white-space: pre-wrap }
+pre { font-size: 12px }
+table { width: 100%; border-collapse: collapse }
+th,td { border-bottom: 1px solid #bfcbd0; padding: .4rem; text-align: left }
+svg { width: 260px; max-width: 100%; height: 170px; background: #f2f6f7 }
+summary { cursor: pointer; color: #005e70 }
+.evidence, .notice { padding: 1rem; margin: 1rem 0; border-left: .25rem solid #087b8c; background: #f2f6f7 }
+.evidence h3 { margin: 0 }
+.evidence:target { outline: 2px solid #087b8c }
+.warning { background: #fff0d5; border-color: #ae5c16 }
+@media print { body { margin: 0; padding: 0; font-size: 12px } h2,h3 { break-after: avoid } }
+"""
+
+
+def _report_html(payload, structured):
+    doc, verification = payload["document"], payload["verification"]
+    checks = {v["evidence_id"]: v for v in verification["items"]}
+    cards = "".join(_card_html(card, checks[card["evidence_id"]]) for card in doc["evidence"])
+    fields = ("revision", "updated_utc", "author", "status", "change_reason")
+    history = []
+    for item in doc["history"]:
+        cells = "".join(f"<td>{_escape(item[key])}</td>" for key in fields)
+        history.append(f"<tr>{cells}</tr>")
+    limits = "".join(f"<li>{_escape(item)}</li>" for item in payload["limits"])
+    warning = ""
+    if doc["status"] == "reviewed" and not verification["review_valid"]:
+        warning = "<strong>This previously reviewed revision needs attention.</strong>"
+
+    return f"""<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; base-uri 'none'; form-action 'none'">
+<title>{_escape(doc['title'])}</title><style>{_REPORT_CSS}</style></head>
+<body>
+<header>
+  <p>Surge investigation · revision {doc['revision']} · {_escape(doc['status'].upper())}</p>
+  <h1>{_escape(doc['title'])}</h1>
+  <p>Author label {_escape(doc['author'])} · saved {_escape(doc['updated_utc'])}</p>
+  <div class="notice {'warning' if verification['state'] != 'verified' else ''}">
+    <strong>Evidence verification: {_escape(verification['state'])}</strong> {warning}
+    <br>Verification checks source records at export time. The interpretation belongs to the analyst.
+  </div>
+</header>
+<h2>Analyst narrative</h2>{_narrative(doc['sections'])}
+<h2>Evidence appendix</h2>
+<p>Summary numbers are rounded to 3 decimal places. Expand each record for its exact values.</p>
+{cards or '<p>No evidence attached.</p>'}
+<h2>Revision history through this export</h2>
+<table><thead><tr><th>Revision</th><th>Time</th><th>Author</th><th>Status</th><th>Reason</th></tr></thead>
+<tbody>{''.join(history)}</tbody></table>
+<h2>Scope and limitations</h2><ul>{limits}</ul>
+<details><summary>Structured export with exact evidence snapshots</summary>
+<pre id="surge-investigation-json">{_escape(structured)}</pre></details>
+</body></html>"""

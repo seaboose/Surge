@@ -9,7 +9,6 @@ import Evaluate from "./Evaluate.jsx";
 import Details from "./Details.jsx";
 import CollectionPanel from "./CollectionPanel.jsx";
 import Welcome from "./Welcome.jsx";
-import EntryChooser from "./EntryChooser.jsx";
 import SavedCaseStatus from "./SavedCaseStatus.jsx";
 import WorkspaceHeader from "./WorkspaceHeader.jsx";
 import SurviveWorkspace from "../SurviveWorkspace.jsx";
@@ -41,13 +40,12 @@ export default function App() {
   const pending = useRef(false);
   const [working, setWorking] = useState(false);
   const [homeVisible, setHomeVisible] = useState(false);
-  const [entry, setEntry] = useState(null);
   const [libraryRefresh, setLibraryRefresh] = useState(0);
   const [mappingUndo, setMappingUndo] = useState(null);
   const [capture, setCapture] = useState(null);
   const [captureVisible, setCaptureVisible] = useState(false);
-  const [captureDemo, setCaptureDemo] = useState(false);
-  const [surviveVisible, setSurviveVisible] = useState(false);
+  const [surviveEntry, setSurviveEntry] = useState(null);
+  const surviveVisible = surviveEntry !== null;
   const [libraryVisible, setLibraryVisible] = useState(false);
   const [saveVisible, setSaveVisible] = useState(false);
   const [savedNotice, setSavedNotice] = useState(null);
@@ -58,28 +56,18 @@ export default function App() {
     [status, setStatus] = useState("Opening Surge…");
   const [error, setError] = useState(""),
     [page, setPage] = useState("Data");
-  const atHome =
-    !entry && (homeVisible || (!state?.current && !captureVisible));
-  const workspaceVisible = !atHome && !entry;
-  const openEntry = (kind) => {
-    if (pending.current) return;
-    setHomeVisible(false);
-    setCaptureVisible(false);
-    setEntry(kind);
-  };
+  const atHome = homeVisible || (!state?.current && !captureVisible);
+  const workspaceVisible = !atHome;
   const openCapture = () => {
-    setEntry(null);
     setHomeVisible(false);
     setCaptureVisible(true);
   };
   const navigateView = (target) => {
     setHomeVisible(false);
-    setEntry(null);
     setPage(target);
   };
   const goHome = () => {
     if (pending.current) return;
-    setEntry(null);
     setLibraryRefresh((n) => n + 1);
     setHomeVisible(true);
     setCaptureVisible(false);
@@ -87,10 +75,6 @@ export default function App() {
       document.querySelector(".surge-wordmark")?.focus(),
     );
   };
-  useEffect(() => {
-    if (entry && !surviveVisible)
-      document.querySelector(".instrument-heading h1")?.focus();
-  }, [entry, surviveVisible]);
   useEffect(() => {
     // A user's action always wins over a delayed startup library lookup.
     const markInteraction = () => {
@@ -334,7 +318,6 @@ export default function App() {
         ].includes(method)
       ) {
         setHomeVisible(false);
-        setEntry(null);
       }
       after?.(v);
     } catch (e) {
@@ -449,7 +432,6 @@ export default function App() {
     setupPosition,
     mappingUndo,
     showCapture: openCapture,
-    showLibrary: () => setLibraryVisible(true),
     capture,
     captureVisible,
     working,
@@ -464,10 +446,12 @@ export default function App() {
   if (surviveVisible)
     return (
       <SurviveWorkspace
+        startWithExample={surviveEntry.start === "example"}
+        initialReportId={surviveEntry.reportId}
         settings={settings}
-        onClose={() => setSurviveVisible(false)}
+        onClose={() => setSurviveEntry(null)}
         onHome={() => {
-          setSurviveVisible(false);
+          setSurviveEntry(null);
           goHome();
         }}
       />
@@ -496,37 +480,38 @@ export default function App() {
           title={
             atHome
               ? null
-              : entry
-                ? entry === "demo"
-                  ? "Try Demo"
-                  : "Start capture"
-                : captureVisible && !state.current
-                  ? "Capture"
-                  : "Investigation"
+              : captureVisible && !state.current
+                ? "Capture"
+                : "Investigation"
           }
           onHome={goHome}
           working={working}
           settings={settings}
           homeContent={
             atHome && (
-              <Button
-                className="home-demo-control"
-                disabled={working}
-                onClick={() => openEntry("demo")}
-              >
-                <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-                  <path d="M5 3 17 10 5 17Z" />
-                </svg>
-                Try Demo
-              </Button>
+              <div className="home-shortcuts">
+                <Button
+                  disabled={working}
+                  onClick={() => run("import", { role: "current" })}
+                >
+                  Open evidence
+                </Button>
+                <Button disabled={working} onClick={openCapture}>
+                  Native lab
+                </Button>
+                <small>v{__SURGE_VERSION__}</small>
+              </div>
             )
           }
         >
-          <Button disabled={working} onClick={() => openEntry("capture")}>
-            Start capture
+          <Button
+            disabled={working}
+            onClick={() => setSurviveEntry({ start: "play" })}
+          >
+            Play &amp; record
           </Button>
-          <Button disabled={working} onClick={() => openEntry("demo")}>
-            Try Demo
+          <Button disabled={working} onClick={openCapture}>
+            Native lab
           </Button>
           <Button disabled={working} onClick={() => setLibraryVisible(true)}>
             Case library
@@ -578,8 +563,6 @@ export default function App() {
           )}
           {workspaceVisible && captureVisible && (
             <CollectionPanel
-              demoMode={captureDemo}
-              onSources={() => openEntry("capture")}
               openedCase={openedCase}
               savedNotice={savedNotice}
               page={page}
@@ -588,7 +571,7 @@ export default function App() {
               onClose={() => setCaptureVisible(false)}
             />
           )}
-          {(atHome || entry) && (capture || state.current) && (
+          {atHome && (capture || state.current) && (
             <div
               className="home-resume"
               role="region"
@@ -608,7 +591,6 @@ export default function App() {
                 <Button
                   onClick={() => {
                     setHomeVisible(false);
-                    setEntry(null);
                   }}
                   disabled={working}
                 >
@@ -630,20 +612,12 @@ export default function App() {
           {atHome && (
             <Welcome
               onLibrary={() => setLibraryVisible(true)}
-              onCapture={() => openEntry("capture")}
-              onDemo={() => openEntry("demo")}
+              onReport={(reportId) =>
+                setSurviveEntry({ start: "report", reportId })
+              }
+              onExample={() => setSurviveEntry({ start: "example" })}
+              onCapture={() => setSurviveEntry({ start: "play" })}
               libraryRefresh={libraryRefresh}
-            />
-          )}
-          {entry && (
-            <EntryChooser
-              kind={entry}
-              onNative={() => {
-                setCaptureDemo(entry === "demo");
-                openCapture();
-              }}
-              onSurvive={() => setSurviveVisible(true)}
-              working={working}
             />
           )}
           {state.current && (

@@ -658,7 +658,10 @@ class CaptureManager:
                     fields = ("recording_id", "created_utc", "state", "session_id", "profile_id", "records", "bytes", "completion", "analysis_state")
                     if any(not isinstance(item.get(key), (str, int, float, type(None))) for key in fields):
                         raise ValueError("Invalid recording metadata type")
-                    result.append(dict({key: item.get(key) for key in fields}, verified=False))
+                    summary = {key: item.get(key) for key in fields}
+                    # This is a compatibility hint only. Opening still verifies the source.
+                    summary["profile_supported"] = item.get("profile_id") in PROFILE_IDS
+                    result.append(dict(summary, verified=False))
                 except (ValueError, OSError, TypeError) as exc:
                     result.append(self._unverified_entry(entry.name, exc))
         for row in result:
@@ -757,6 +760,8 @@ class CaptureManager:
             files[name] = _read(directory / name, maximum)
             if not isinstance(expected, str) or _sha(files[name]) != expected:
                 raise ValueError("Recording bytes differ from the saved fingerprint")
+        if capture.get("profile_id") not in PROFILE_IDS:
+            raise ValueError("This recording needs a different game profile. Open it in the build that recorded it.")
         profile, _, policy_raw = _profile(capture.get("profile_id"))
         stored_profile_hash = manifest["files_sha256"]["profile.json"]
         if stored_profile_hash not in REVIEWED_PROFILE_HASHES[profile["id"]] or files["policy.json"] != policy_raw:

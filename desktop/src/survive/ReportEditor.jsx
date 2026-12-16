@@ -49,7 +49,7 @@ export function NarrativeEditor({
         aria-label="Report sections"
         className="investigation-section-tabs"
       >
-        {SECTIONS.map(([key, label]) => (
+        {SECTIONS.map(([key]) => (
           <button
             key={key}
             role="tab"
@@ -115,6 +115,7 @@ export function NarrativeEditor({
 }
 
 export function RevisionControls({
+  canReview,
   form,
   busy,
   dirty,
@@ -138,20 +139,31 @@ export function RevisionControls({
             onChange={(e) => onChange("change_reason", e.target.value)}
           />
         </ReportField>
-        <ReportField
-          label="Review status"
-          help="Keep work in Draft, or mark it Reviewed to record your assessment. Save the revision to apply this choice."
-        >
-          <select
-            aria-label="Investigation review status"
-            value={form.status}
-            disabled={busy}
-            onChange={(e) => onChange("status", e.target.value)}
-          >
-            <option value="draft">Draft</option>
-            <option value="reviewed">Reviewed by named analyst</option>
-          </select>
-        </ReportField>
+        <div className="analyst-review">
+          <strong>Personal review</strong>
+          <label>
+            <input
+              type="checkbox"
+              checked={form.status === "reviewed"}
+              disabled={
+                busy || !dirty || !canReview || !form.change_reason.trim()
+              }
+              onChange={(e) =>
+                onChange("status", e.target.checked ? "reviewed" : "draft")
+              }
+            />
+            I checked the citations and the limits of my conclusion.
+          </label>
+          <small>
+            {!canReview
+              ? "State the question and conclusion. Cite each attached record and check its source."
+              : dirty && !form.change_reason.trim()
+                ? "Describe your own check in Revision reason."
+                : form.status === "reviewed"
+                  ? "Edits will return this revision to draft."
+                  : "Optional. Save a draft until you have checked the raw records."}
+          </small>
+        </div>
       </div>
       <div className="survive-controls">
         <button
