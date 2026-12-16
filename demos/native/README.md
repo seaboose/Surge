@@ -2,7 +2,12 @@
 
 These five cases replay controlled observations from Surge's own Windows app. No compiler, running collector, network access or local approval file is needed to replay them.
 
-After desktop setup, choose **Case library**, then **Open case file** and select a file here. This inspects the external case without adding it to the library; choose **Import case** instead to keep a library copy. Each case contains two samples of two ranges, so four records. If **Findings only** is checked, uncheck it to see clean observations. Select record 3 to inspect the controlled observation and its coverage.
+After desktop setup, open **Case library** and choose how to read a file from this folder.
+
+- **Open case file** lets you inspect the file without adding it to your library.
+- **Import case** keeps a copy in your library.
+
+Each case has four records from two samples of two ranges. Clear **Findings only** to see all four. Select record 3 to inspect the controlled observation and see which bytes it covers.
 
 - **approved-update.case.json:** four No finding records. The reviewed v2 build matches its explicit approval.
 - **unapproved-update.case.json:** four Review records. The same legitimate v2 build has no approval in this case; review is not a claim of malicious behavior.

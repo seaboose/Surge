@@ -25,7 +25,14 @@ After building and reviewing the included v2 fixture, approve that exact build f
 
 This writes the local `native/baselines.json` registry. Approval binds this DLL's fingerprint, selected code bytes and complete coverage declaration; it does not approve every v2 build or the whole process. A different DLL fingerprint or coverage declaration requires a separate review and approval.
 
-In 0.4.6, choose **Native lab**. In 0.4.5, choose **Try Demo → Code integrity**. Select **Start collection**. **Inspect snapshot** opens an analyzed snapshot without stopping collection or moving the records you are reading. **Stop collection** ends collection and opens its final retained snapshot. Complete observations of the unchanged approved ranges should show **No finding**. **Export captured records** saves the current window as JSONL; use **Save case** for the inspected investigation. Starting another session replaces the capture window, so export evidence you want to retain first. Existing imported evidence stays in place until **Inspect snapshot** or **Stop collection** supplies a new snapshot.
+**Before starting another session**, use **Export captured records** to save any records you want to keep as JSONL. A new session replaces the capture window. **Save case** saves the investigation you inspected.
+
+- In the 0.4.6 candidate, open **Native lab**.
+- In the 0.4.5 release, open **Try Demo → Code integrity**.
+
+Select **Start collection**. To review a snapshot while collection continues, choose **Inspect snapshot**. The records you’re reading stay in place. **Stop collection** ends the session and opens the final retained snapshot.
+
+Existing imported evidence stays visible until you inspect a snapshot or stop collection. Complete observations of the unchanged approved ranges should show **No finding**.
 
 The app samples every 500 ms, holds up to 500 full samples, and stops after ten minutes. An 8 MiB encoded-byte budget, including space reserved for snapshot metadata, keeps larger manifests within Surge's import limit. This is a bounded recent window, not an archive of the entire session. Removed older samples and transport drops produce an Unknown collection-health record. Failed collection and current staleness produce health evidence; readable ranges retain their own measured verdicts. After collection recovers, a pause remains visible in retained elapsed timestamps but is not guaranteed a health record in the final export. No baseline file means the build requires review. If approval changes while collection is running, stop and start another capture: each session freezes its baseline registry at startup.
 

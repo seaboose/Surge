@@ -1,8 +1,8 @@
 # Survive
 
-Survive is Surge's owned Unreal Engine 5.8.4 game: an original top-down arena
-with right-click movement, skillshot dodging, dash, blink and recorded movement
-evidence. Its module name remains `SurgeMovementLab`.
+I built Survive in Unreal Engine 5.8.4 to test Surge’s detection rules.
+In this top-down arena I can record how I move when I right-click to walk,
+dodge a skillshot, dash or blink. The module name is `SurgeMovementLab`.
 
 ## Play and investigate
 
