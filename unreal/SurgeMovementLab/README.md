@@ -6,9 +6,9 @@ evidence. Its module name remains `SurgeMovementLab`.
 
 ## Play and investigate
 
-Open **Surge.exe** from the combined [Windows release](https://github.com/seaboose/Surge/releases),
-or `Start-Surge.cmd` from a configured source checkout. Choose **Survive sessions**
-to launch a 60-second trial, record it, review its timeline and export an evidence
+In the [0.4.5 Windows release](https://github.com/seaboose/Surge/releases/tag/v0.4.5), open **Surge.exe** and choose **Try Demo → Survive**.
+From a configured 0.4.6 checkout, run `Start-Surge.cmd` and choose **Play & record**.
+Launch a 60-second trial, record it, review its timeline and export an evidence
 report. See the [demonstration](../../docs/standalone-demo.md).
 
 | Input | Behavior |

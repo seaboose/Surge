@@ -9,7 +9,8 @@ development data. Physical human input is not attested by selecting Human.
 ## Start collecting your comparison set
 
 1. Open `Surge.exe` in the standalone product (`Start-Surge.cmd` in development),
-   then **Survive sessions**. Choose your alias and keep
+   then choose **Play & record** in 0.4.6 or **Try Demo → Survive** in 0.4.5.
+   Choose your alias and keep
    one profile for a comparison block. Practice and reference cooldowns are
    different experimental conditions.
 2. Use **Human / Practice** for two warm-up rounds. Right-click to move or hold
