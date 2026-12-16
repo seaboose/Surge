@@ -4,14 +4,36 @@ Surge recognizes `surge-native-integrity-v1` JSONL automatically. Use **Open evi
 
 The reusable `surge_collector` C++ library measures memory. The separate `fixture_runner.cpp` executable loads our owned DLL and creates test scenarios. The collector has no mutation or scenario API. The separate validation kit includes collection and parser checks. This is separation of responsibilities within an owned process, not a new security boundary. It loads only the two fixed fixture DLLs beside itself, reads its own process, and accepts no arbitrary PID, address, or DLL path. It does not attach to games or Vanguard. The controlled memory-change scenario changes one byte in the fixture's code range, never executes that altered code, and restores it before exit.
 
-## Build once
+## Build and check the public source
 
-Install Visual Studio Build Tools with Desktop development with C++ and the Windows SDK, plus CMake 3.25 or newer. From the Surge folder:
+Use Visual Studio 2022 with Desktop development with C++, the Windows SDK and CMake 3.25 or newer. Run these from the repository root with a fresh build directory.
 
 ```powershell
-cmake -S native -B native/build -A x64 -DBUILD_TESTING=OFF
+cmake -S native -B native/build -A x64
 cmake --build native/build --config Release
+ctest --test-dir native/build -C Release --output-on-failure --no-tests=error
 ```
+
+[The C++ check](collector_check.cpp) reads both lab DLLs from disk. It checks which exported ranges the collector reports and whether the expected bytes differ only where the fixtures change. It also checks for loaded lab modules at the end. It does not start a runtime capture.
+
+### Does importing a file launch it?
+
+Run this check only against the trusted build you just compiled. It requires Python 3.12.
+
+```powershell
+python -I -B checks/check_file_inspection.py native/build
+```
+
+The [worker check](../checks/check_file_inspection.py) imports valid JSONL, then tries a harmless [test program](inspection_marker.cpp) under its own extension and a JSONL extension. It checks for a launch through Python's audit events and a marker beside the temporary copy. After import it deliberately runs the test program once to verify both signals. This covers the Python import path on Windows. It cannot establish how every file handler behaves.
+
+### Build without tests
+
+```powershell
+cmake -S native -B native/build-package -A x64 -DBUILD_TESTING=OFF
+cmake --build native/build-package --config Release
+```
+
+That directory omits both test executables. The capture commands below use the default `native/build` directory. The optional private parser checks and ASan probe require the separate validation kit and `SURGE_PRIVATE_VALIDATION=ON`. Neither is required for this public build.
 
 ## Approve and collect
 

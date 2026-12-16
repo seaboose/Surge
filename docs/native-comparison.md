@@ -28,19 +28,9 @@ python checks/ghidra/compare_lab.py checks/ghidra/teaching-ranges.txt checks/ghi
 
 Compare the [static rows](../checks/ghidra/teaching-ranges.txt) with the [observations](../checks/ghidra/teaching-samples.json). The saved DLL hash begins with `5ef3d12796c7`. A new link can change that hash. Always collect both sides again for a new build.
 
-## Did it hold up on the release ZIP?
+## Which comparison can I reproduce?
 
-The Windows build at `d91b2b5` produced a different DLL hash, starting with `4f813a65ec62`. I kept the earlier fixture intact. The agent measured the new DLL separately with Ghidra and the packaged collector. The same two ranges agreed in all five samples. The third still had no observations.
-
-I included the three static rows and ten observations in `Surge-0.4.6-comparison.json` beside the release archives. To check the summary, put a copy of that file in the source root and run this in PowerShell 7. This exercises only the saved measurements.
-
-```powershell
-$run = Get-Content -Raw ./Surge-0.4.6-comparison.json | ConvertFrom-Json
-$work = (New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid().ToString()))).FullName
-$run.static_lines | Set-Content -Encoding utf8 "$work/ranges.txt"
-$run.observations | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 "$work/samples.json"
-python checks/ghidra/compare_lab.py "$work/ranges.txt" "$work/samples.json"
-```
+The public replay uses the two files linked above. I also tested a local 0.4.6 candidate built from `d91b2b5`. Its DLL hash began with `4f813a65ec62`. The separate `Surge-0.4.6-comparison.json` belongs to that unpublished candidate. It is unavailable in this checkout and the 0.4.5 download. Keep those measurements separate from the public replay.
 
 ## Repeat it on the packaged teaching build
 

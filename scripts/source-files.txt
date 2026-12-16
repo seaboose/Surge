@@ -9,6 +9,7 @@ Setup-Surge.ps1
 Start-Surge.cmd
 Start-Surge.ps1
 chart.py
+checks/check_file_inspection.py
 checks/desktop-review.cjs
 checks/desktop-scope.test.mjs
 checks/startup.test.cjs
@@ -165,7 +166,9 @@ native/README.md
 native/code_range_collector.cpp
 native/code_range_collector.hpp
 native/code_range_pe.hpp
+native/collector_check.cpp
 native/fixture_runner.cpp
+native/inspection_marker.cpp
 native/lab_code.asm
 native/lab_code.def
 native/lab_code_v2.asm
