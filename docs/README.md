@@ -1,9 +1,9 @@
 # Documentation
 
-I use Surge to study game evidence on my own Windows machine. Start with one recorded event and decide whether the report follows from it.
+I use Surge to test detection rules against recordings of my own gameplay. Start with one flagged event and see whether you agree with my report.
 
 - [Manual review exercise and results](review-guide.md)
-- [Comparison with Ghidra on the owned lab](native-comparison.md)
+- [Comparing my test DLL in Surge and Ghidra](native-comparison.md)
 - [Case study and AI assistance](development-log.md)
 - [Build and run](development.md)
 - [Source guide](code-map.md)
