@@ -12,6 +12,18 @@ I changed the walking speed for a scripted run in Survive, my Unreal Engine test
 
 I’d like to compare my own sessions with AI-assisted runs. If I hid the labels, which differences would I still notice? A recording alone can’t establish whether someone used AI.
 
+## C++ in Surge
+
+In [Survive’s Unreal Engine code](unreal/SurgeMovementLab/Source/SurgeMovementLab/LabCharacter.cpp), `TickWalking` moves the player and `RecordEvent` logs the position and elapsed time. I used the dash timer in that same file to see [how two versions of the same rule compile to x64](https://github.com/seaboose/security-portfolio/tree/main/cases/survive-cooldown).
+
+In a separate Windows experiment, I used the [C++ collector](native/code_range_collector.cpp) to compare selected bytes in my test DLL on disk and in memory. It also records which parts of the code it skipped.
+
+## Who gets the point?
+
+I ran [100 trials across five conditions](https://seaboose.me/#timing) in an earlier build of the game. In all 20 trials where Insight reported a file match in time, the game withheld the point. I deliberately delayed the same result in another 20 trials. The player kept the point every time.
+
+[How I set up the test](docs/insight-score-study.md) · [Check the measurements](https://github.com/seaboose/Insight/blob/main/cases/surge-detection/README.md#recheck-the-numbers)
+
 ## Getting started
 
 Download [Surge 0.4.5 for Windows](https://github.com/seaboose/Surge/releases/tag/v0.4.5), extract the full ZIP and run `Surge.exe`. Choose **Try Demo → Survive** to open the included example. The Windows app is unsigned.
