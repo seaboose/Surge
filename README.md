@@ -8,6 +8,8 @@ One question I want to explore is how AI assistance changes the way people play.
 
 ## Getting started
 
-Download a [Windows release](https://github.com/seaboose/Surge/releases), extract the full ZIP and run `Surge.exe`. The 0.4.6 candidate includes a [guided replay](docs/review-guide.md) you can use without recording a session.
+Download [Surge 0.4.5 for Windows](https://github.com/seaboose/Surge/releases/tag/v0.4.5), extract the full ZIP and run `Surge.exe`. Choose **Try Demo → Survive** to open the included example.
+
+The source on `main` is the 0.4.6 candidate. Its [guided replay](docs/review-guide.md) starts with **Review example**.
 
 [Architecture](docs/architecture.md) · [Build and test](docs/development.md) · [Design decisions and AI use](docs/development-log.md) · [Security](SECURITY.md) · [License](LICENSE)

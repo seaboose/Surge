@@ -15,7 +15,7 @@ cmake --build native/build --config Release
 
 ## Approve and collect
 
-Approval is an explicit decision after reviewing your own fixture build. Collection never creates or updates a baseline. **Try Demo always uses v2**; v1 remains available for internal checks and command-line scenarios.
+Approval is an explicit decision after reviewing your own fixture build. Collection never creates or updates a baseline. **Native lab uses v2**; v1 remains available for internal checks and command-line scenarios.
 
 After building and reviewing the included v2 fixture, approve that exact build from the repository root:
 
@@ -25,7 +25,7 @@ After building and reviewing the included v2 fixture, approve that exact build f
 
 This writes the local `native/baselines.json` registry. Approval binds this DLL's fingerprint, selected code bytes and complete coverage declaration; it does not approve every v2 build or the whole process. A different DLL fingerprint or coverage declaration requires a separate review and approval.
 
-Choose **Try Demo → Code integrity** in Surge, then **Start collection**. **Inspect snapshot** opens an analyzed snapshot without stopping collection or moving the records you are reading. **Stop collection** ends collection and opens its final retained snapshot. Complete observations of the unchanged approved ranges should show **No finding**. **Export captured records** saves the current window as JSONL; use **Save case** for the inspected investigation. Starting another session replaces the capture window, so export evidence you want to retain first. Existing imported evidence stays in place until **Inspect snapshot** or **Stop collection** supplies a new snapshot.
+In 0.4.6, choose **Native lab**. In 0.4.5, choose **Try Demo → Code integrity**. Select **Start collection**. **Inspect snapshot** opens an analyzed snapshot without stopping collection or moving the records you are reading. **Stop collection** ends collection and opens its final retained snapshot. Complete observations of the unchanged approved ranges should show **No finding**. **Export captured records** saves the current window as JSONL; use **Save case** for the inspected investigation. Starting another session replaces the capture window, so export evidence you want to retain first. Existing imported evidence stays in place until **Inspect snapshot** or **Stop collection** supplies a new snapshot.
 
 The app samples every 500 ms, holds up to 500 full samples, and stops after ten minutes. An 8 MiB encoded-byte budget, including space reserved for snapshot metadata, keeps larger manifests within Surge's import limit. This is a bounded recent window, not an archive of the entire session. Removed older samples and transport drops produce an Unknown collection-health record. Failed collection and current staleness produce health evidence; readable ranges retain their own measured verdicts. After collection recovers, a pause remains visible in retained elapsed timestamps but is not guaranteed a health record in the final export. No baseline file means the build requires review. If approval changes while collection is running, stop and start another capture: each session freezes its baseline registry at startup.
 
@@ -56,25 +56,15 @@ Unsupported versions, malformed declarations, overlapping sections, writable exe
 
 An in-memory mismatch and an unexpected page protection are separate review reasons. A missing approval is a review lead, not evidence that an update is malicious. Failure to read memory leaves comparison values unavailable. The inspector preserves raw bytes, hashes, permissions, Win32 errors, source identity, and approval provenance.
 
-## Reproduce checks
+## Check the sample cases
 
-```powershell
-.\.venv\Scripts\python.exe -m unittest test_native_integrity -v
-.\.venv\Scripts\python.exe scripts/test_native_live.py
-.\.venv\Scripts\python.exe scripts/test_native_stream.py
-.\.venv\Scripts\python.exe -m unittest test_native_session -v
-cd desktop
-node native.test.cjs
-pnpm run test:stream
-```
+Use the [five saved cases](../demos/native/README.md) to compare the expected results with the records in the inspector. The [development guide](../docs/development.md) lists automated checks you can run from this checkout.
 
 Coverage in the existing inspector reports ranges read, compared with approval, unavailable, unapproved, and changed. Versioned observations also show executable bytes in scope; Details explains exclusions and includes both manifest fingerprints. Declared scope is separate from successfully read bytes. The default manifest covers two routines totaling 15 bytes. A clean sibling range can have No finding while the snapshot has incomplete coverage; the unavailable range is Unknown when approved, or Review with gaps when unapproved.
 
 Imports verify coverage against every exported range and reject missing, duplicate, inconsistent, or overlapping declarations. Failed preparation of an unsupported image produces a failed capture rather than skipping a range. The manifest and records are unsigned; consistent fabrication is still outside this trust boundary.
 
-The live runner uses its own isolated approval registry and exports cases into `native/captures`. It covers both DLL builds, unapproved and approved updates, changed memory, unreadable pages, unload/reload, and repeated process starts. These are controlled software checks, not measurements of real-cheat detection accuracy. Existing network evaluation evidence and protected holdouts are untouched.
-
-Each test run gets a new folder; `native/captures/latest.json` identifies the newest one. `baseline_sha256` is the SHA-256 of the registry's canonical JSON content, so whitespace changes alone do not change its identity.
+`baseline_sha256` is the SHA-256 of the registry's canonical JSON content. Whitespace changes alone do not change its identity.
 
 ## Trust boundary
 
@@ -88,4 +78,4 @@ The writer has a 32-frame queue. A full queue drops a new sample and increments 
 
 The Python reader validates frame size, manifest, process identity, ordering and coverage before retaining a sample. It freezes the baseline registry for that session. Investigation uses a copied window, keeping background collection separate from mapping, selection and case state. Snapshots retain their sequence bounds and collection state, so missing beginning, internal or final samples cannot silently pass structural validation.
 
-The independent validation runner starts the owned app with `--test-controls`, schedules changes through a separate control pipe and records acknowledgments outside the detector inputs. It tests approved updates, unapproved builds, changes in either configured range, unreadability, unload/reload, restarts, interrupted consumers and replay. It also verifies two explicit limits: a change outside the configured ranges and a change restored between samples may go undetected. These checks establish fixture correctness, not effectiveness against real cheats. Use `--soak-seconds 90` for the longer local performance run; default CI checks are shorter.
+A change outside the configured ranges or a change restored between samples can go undetected. The [saved cases](../demos/native/README.md) demonstrate what the collector can observe in the included fixture.

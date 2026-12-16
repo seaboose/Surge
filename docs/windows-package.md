@@ -1,5 +1,7 @@
 # Run Surge on Windows
 
+These controls are for the 0.4.6 candidate. In the [0.4.5 Windows release](https://github.com/seaboose/Surge/releases/tag/v0.4.5), choose **Try Demo → Survive** to open the example.
+
 This is my self-study build for examining game recordings. Extract the complete Windows ZIP into a new local folder and open **Surge.exe**.
 Keep all extracted files together. No Python, Node, compiler, or Unreal Editor
 installation is needed to run the complete package.

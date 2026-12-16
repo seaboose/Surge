@@ -46,4 +46,6 @@ I used it to check a sample I own. Ten measurements agreed, but the collector mi
 
 ### What did Codex miss?
 
-Codex could read the implementation while writing tests. A mistaken assumption could appear on both sides. I checked the [source manifest](../scripts/source-files.txt) against the Git index and kept [desktop operations](../checks/desktop-scope.test.mjs) under a separate scope test. After Windows denied a symbolic link, I checked the [earlier hosted run](https://github.com/seaboose/Surge/actions/runs/49052776773) to confirm that the test reached the intended code. The current candidate still needs its own CI run.
+Codex could read the implementation while writing tests. A mistaken assumption could appear on both sides. I checked the [source manifest](../scripts/source-files.txt) against the Git index and kept [desktop operations](../checks/desktop-scope.test.mjs) under a separate scope test. After Windows denied a symbolic link, I checked the [earlier hosted run](https://github.com/seaboose/Surge/actions/runs/49052776773) to confirm that the test reached the intended code. At that point I still needed a CI run for the candidate.
+
+**December 16, 2026 (UTC) follow-up.** The [Evidence review run](https://github.com/seaboose/Surge/actions/runs/49742129573) passed the Node and Python tests and the source release check on `7f79bff`. I still need to try the native save dialog and review a recording of my own.
