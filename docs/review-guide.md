@@ -29,7 +29,11 @@ Use a fresh report in 0.4.6. Write down what you see before opening the answers.
 
 ## What have I checked myself?
 
-On December 12, 2026, I followed E1 in an earlier 0.4.6 test export before the session and notebook refactor. It took me to the evidence appendix and I saw `threat_fire` on tick 123. This was a spot check of the draft link. I haven't recorded a separate manual result for the literal formatting, the replay pair, the edit reset or the native digests. The automated walkthrough leaves its report in Draft.
+On December 12, 2026, I followed E1 in an earlier draft and found `threat_fire` on tick 123 in the evidence appendix.
+
+Codex exercised the current candidate in a temporary profile. It verified the same-tick pair and the review reset. With the app closed, offline Edge displayed the sample markup literally and opened all three citations. The test supplied a save path and left the report in Draft.
+
+I still need to try the native save dialog and review a recording of my own. The automated checks do not establish that the instructions are clear to a new reviewer.
 
 ## What would make me stop?
 

@@ -3,7 +3,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { isFile } = require("./runtime.cjs");
 
-const STARTUP_TIMEOUT_MS = 5000;
+// A cold Windows launch can take over five seconds just to import the
+// bundled worker. Only the initial state handshake uses this deadline.
+const STARTUP_TIMEOUT_MS = 30_000;
 const LOG_LIMIT_BYTES = 32 * 1024;
 const messages = Object.freeze({
   SURGE_BUNDLED_PYTHON_MISSING: "The bundled Python runtime is missing.",
@@ -141,12 +143,15 @@ function failureMessage(error, packaged, diagnostics) {
   const code = Object.hasOwn(messages, error?.code)
     ? error.code
     : "SURGE_STARTUP_FAILED";
-  const action =
-    code === "SURGE_PROFILE_INVALID"
-      ? "Check that your Windows account can write to its application data folder. Saved cases have not been removed."
-      : packaged
-        ? "Extract a complete copy of Surge into a new local folder and try again. Your case library is stored separately."
-        : "Run Setup-Surge.ps1, or check the configured Python executable, then reopen Surge.";
+  let action = packaged
+    ? "Extract a complete copy of Surge into a new local folder and try again. Your case library is stored separately."
+    : "Run Setup-Surge.ps1, or check the configured Python executable, then reopen Surge.";
+  if (code === "SURGE_WORKER_TIMEOUT")
+    action =
+      "Reopen Surge to try again. If it keeps timing out, check the startup log. Your saved cases are stored separately.";
+  if (code === "SURGE_PROFILE_INVALID")
+    action =
+      "Check that your Windows account can write to its application data folder. Saved cases have not been removed.";
   const diagnostic = diagnostics?.available
     ? `Diagnostic: ${diagnostics.file}`
     : "Startup diagnostics could not be saved. Record this error code for support.";
@@ -156,7 +161,36 @@ function failureMessage(error, packaged, diagnostics) {
   };
 }
 
+// An unseen modal must not keep the single-instance lock forever. A second
+// click asks Electron to retry once, with this process's original arguments.
+async function showStartupFailure(app, dialog, failure) {
+  const controller = new AbortController();
+  const retry = () => {
+    app.relaunch();
+    controller.abort();
+  };
+  app.once("second-instance", retry);
+  const expiry = setTimeout(() => controller.abort(), 60_000);
+  try {
+    await dialog.showMessageBox({
+      type: "error",
+      title: "Surge could not start",
+      message: "Surge could not start",
+      detail: failure.detail,
+      buttons: ["Close"],
+      defaultId: 0,
+      cancelId: 0,
+      noLink: true,
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(expiry);
+    app.removeListener("second-instance", retry);
+  }
+}
+
 module.exports = {
+  showStartupFailure,
   STARTUP_TIMEOUT_MS,
   LOG_LIMIT_BYTES,
   configureProfile,

@@ -353,7 +353,8 @@ if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.setAppUserModelId("local.surge.desktop");
   app.on("second-instance", () => {
-    presentation.revealWindow(win, launchPresentation, true);
+    if (runtimeIdentity.status === "ready")
+      presentation.revealWindow(win, launchPresentation, true);
   });
   app
     .whenReady()
@@ -550,47 +551,9 @@ else {
       );
       runtimeIdentity.errorCode = failure.code;
       diagnostics.record("startup", "failed", failure.code);
-      // Async native guidance keeps trusted diagnostics inspectable. No worker
-      // stderr, imported filenames, exception text or payload enters this UI.
-      const detail = startup.failureMessage(
-        error,
-        app.isPackaged,
-        diagnostics,
-      ).detail;
-      let errorOwner;
       try {
-        // A hidden owner anchors native guidance to the requested display even
-        // when startup failed before the application window could be created.
-        const owner = launchPresentation?.window
-          ? win && !win.isDestroyed()
-            ? win
-            : (errorOwner = new BrowserWindow({
-                ...launchPresentation.window,
-                show: false,
-                skipTaskbar: true,
-                autoHideMenuBar: true,
-                webPreferences: {
-                  nodeIntegration: false,
-                  contextIsolation: true,
-                  sandbox: true,
-                  devTools: false,
-                },
-              }))
-          : null;
-        const options = {
-          type: "error",
-          title: "Surge could not start",
-          message: "Surge could not start",
-          detail,
-          buttons: ["Close"],
-          defaultId: 0,
-          cancelId: 0,
-          noLink: true,
-        };
-        if (owner) await dialog.showMessageBox(owner, options);
-        else await dialog.showMessageBox(options);
+        await startup.showStartupFailure(app, dialog, failure);
       } finally {
-        if (errorOwner && !errorOwner.isDestroyed()) errorOwner.destroy();
         app.exit(1);
       }
     });

@@ -1,6 +1,6 @@
 import React from "react";
 import { Info } from "../Info.jsx";
-import { MarkerTimeline } from "../SurviveFlow.jsx";
+import { MarkerTimeline } from "./MarkerTimeline.jsx";
 import ResizableReview from "../ResizableReview.jsx";
 import ReplayControls from "./ReplayControls.jsx";
 import Arena from "./ArenaReplay.jsx";

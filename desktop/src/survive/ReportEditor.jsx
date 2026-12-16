@@ -49,7 +49,7 @@ export function NarrativeEditor({
         aria-label="Report sections"
         className="investigation-section-tabs"
       >
-        {SECTIONS.map(([key, label]) => (
+        {SECTIONS.map(([key]) => (
           <button
             key={key}
             role="tab"

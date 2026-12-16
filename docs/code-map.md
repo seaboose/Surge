@@ -14,6 +14,16 @@ assets. Development tools and private recordings stay outside that package.
 
 ## Where would I look for a regression?
 
+If dragging moves the cursor to the wrong time, start in [the overview hook](../desktop/src/survive/useTimelineOverview.jsx). It captures the chart geometry at pointer-down. [MarkerTimeline](../desktop/src/survive/MarkerTimeline.jsx) draws the visible interval and filters. Neither decides which record a citation stores.
+
+```mermaid
+flowchart LR
+  A[Overview drag] -->|Time| B[Replay selection]
+  C[Threat history click] -->|Exact sequence| B
+  B --> D[Notebook card]
+  D -->|Recording ID and sequence| E[Resolve on reopen]
+```
+
 - A late recording list or mixed capture belongs in [useRecordingSession](../desktop/src/survive/useRecordingSession.jsx). Its [session model](../desktop/src/survive/session-model.mjs) has [tests that force stale responses](../checks/session-model.test.mjs).
 - The clock may land on a different event at the same time. [useReplaySelection](../desktop/src/survive/useReplaySelection.jsx) owns the exact sequence. [ReplayView](../desktop/src/survive/ReplayView.jsx) draws that selection and [SessionPanels](../desktop/src/survive/SessionPanels.jsx) displays the recorder.
 - [useInvestigation](../desktop/src/survive/useInvestigation.jsx) owns the editable copy and the saved revision. The [picker](../desktop/src/survive/InvestigationPicker.jsx) starts or opens the report. [Evidence](../desktop/src/survive/ReportEvidence.jsx), [history](../desktop/src/survive/RevisionHistory.jsx) and [export](../desktop/src/survive/ReportExport.jsx) each display the same report state.

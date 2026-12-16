@@ -432,7 +432,6 @@ export default function App() {
     setupPosition,
     mappingUndo,
     showCapture: openCapture,
-    showLibrary: () => setLibraryVisible(true),
     capture,
     captureVisible,
     working,

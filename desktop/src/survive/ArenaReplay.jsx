@@ -320,7 +320,7 @@ export default function Arena({
             <title>Illustrative terrain obstacle</title>
           </rect>
         ))}
-        {segments.map(([a, b], i) => (
+        {segments.map(([a, b]) => (
           <line
             key={b.seq}
             data-record={b.seq}

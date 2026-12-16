@@ -212,7 +212,6 @@ export function PacketScene() {
       const actionY = y + 814 * s;
       metrics = {
         w,
-        h,
         s,
         x,
         y,
@@ -302,7 +301,7 @@ export function PacketScene() {
     }
     function paint() {
       if (!metrics || disposed) return;
-      const { w, h, s, x, y, ratio, custom } = metrics;
+      const { s, x, y, ratio, custom } = metrics;
       for (const ctx of [back, fore]) {
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);

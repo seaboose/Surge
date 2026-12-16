@@ -11,6 +11,7 @@ Start-Surge.ps1
 chart.py
 checks/desktop-review.cjs
 checks/desktop-scope.test.mjs
+checks/startup.test.cjs
 checks/ghidra/SurgeLabRanges.java
 checks/ghidra/compare_lab.py
 checks/ghidra/observe_lab.py
@@ -54,6 +55,10 @@ desktop/runtime.cjs
 desktop/src/Info.jsx
 desktop/src/ResizableReview.jsx
 desktop/src/SurviveFlow.jsx
+desktop/src/survive/MarkerTimeline.jsx
+desktop/src/survive/useChartWidth.js
+desktop/src/survive/timelineLabels.mjs
+desktop/src/survive/useTimelineOverview.jsx
 desktop/src/SurviveInvestigations.jsx
 desktop/src/SurviveWorkspace.jsx
 desktop/src/canopy.css

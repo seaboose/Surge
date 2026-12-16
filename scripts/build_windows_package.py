@@ -10,7 +10,6 @@ from pathlib import Path, PurePosixPath
 import platform
 import re
 import shutil
-import subprocess
 import sys
 import time
 import urllib.request

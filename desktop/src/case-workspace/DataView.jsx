@@ -142,7 +142,6 @@ export default function DataView({ active }) {
     setupPosition,
     mappingUndo,
     showCapture,
-    showLibrary,
   } = useContext(Context);
   const [optionsOpen, setOptionsOpen] = useState(
     () =>

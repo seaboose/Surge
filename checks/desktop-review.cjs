@@ -35,7 +35,9 @@ async function open() {
     chromiumSandbox: true,
     env,
   });
-  page = await app.firstWindow();
+  // This covers Electron and renderer creation as well as the worker handshake.
+  // Keep the separate 30-second worker deadline in the shipped application.
+  page = await app.firstWindow({ timeout: 60000 });
   page.setDefaultTimeout(6500);
   page.on("pageerror", (e) => errors.push(e.message));
   await app.evaluate(({ BrowserWindow, dialog }, dest) => {
@@ -82,6 +84,38 @@ async function selectFireRecord() {
   await trace.locator("summary").click();
   await trace.getByText(/when a player saw/).waitFor();
   await trace.locator("summary").click();
+  await trace.getByRole("button", { name: /#24/ }).click();
+  const overview = page.locator(".survive-timeline-overview");
+  const settings = page.locator(".survive-range-settings summary");
+  await settings.click();
+  await click("Zoom in timeline");
+  assert(await button("Whole round").isEnabled());
+  assert.match(await trace.locator("[aria-pressed=true]").innerText(), /#24/);
+  await click("Whole round");
+  await click("Zoom range");
+  // Closing the panel intentionally exits range selection.
+  await page.locator('.survive-timeline-overview[data-zoom-mode="true"]').waitFor();
+  await overview.scrollIntoViewIfNeeded();
+  const box = await overview.boundingBox();
+  const middle = box.y + box.height / 2;
+  await page.mouse.move(box.x + box.width * 0.2, middle);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.6, middle, { steps: 5 });
+  await page.mouse.up();
+  assert(await button("Whole round").isEnabled());
+  assert.match(await trace.locator("[aria-pressed=true]").innerText(), /#24/);
+  await click("Zoom range");
+  await click("Whole round");
+  await settings.click();
+  await overview.focus();
+  await page.keyboard.press("Home");
+  await page.locator('.survive-timeline-overview[aria-valuenow="0"]').waitFor();
+  // At zero there is no threat history. Return to the shared tick before
+  // selecting the fire record explicitly.
+  await settings.click();
+  await page.getByLabel("Seek time", { exact: true }).fill("2.050");
+  await click("Go to time");
+  await settings.click();
   await trace.getByRole("button", { name: /#24/ }).click();
   await page
     .locator(".survive-inspector summary")
@@ -142,7 +176,7 @@ async function createDraft() {
   await write(
     "Observations",
     "Observations",
-    "The warning appears at 1.300 s [E3]. Fire [E1] and hit [E2] are separate events at 2.050 s on tick 123.",
+    'Lab <b>sample</b> & "control" [E1]. The warning appears at 1.300 s [E3]. Fire and hit [E2] are separate events at 2.050 s on tick 123.',
   );
   await write(
     "Conclusion",
@@ -217,6 +251,8 @@ async function exportDraft() {
     .waitFor();
   const html = fs.readFileSync(report, "utf8");
   assert(html.includes("DRAFT"));
+  assert(html.includes("&lt;b&gt;sample&lt;/b&gt;"));
+  assert(!html.includes("<b>sample</b>"));
   assert.equal((html.match(/tick 123<\/p>/g) || []).length, 2);
   for (const id of ["E1", "E2", "E3"])
     assert(html.includes('href="#' + id + '"'));

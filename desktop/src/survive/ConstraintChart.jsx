@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useMemo, useRef } from "react";
-import { useChartWidth } from "../SurviveFlow.jsx";
+import { useChartWidth } from "./useChartWidth.js";
 import { Info } from "../Info.jsx";
 import { usePlotHint } from "./ReviewViews.jsx";
 import { number } from "./replay-model.mjs";
