@@ -41,6 +41,12 @@ Surge typically took about 4 ms to notice the file in the normal round and about
 
 I found 432 gameplay records in each round, including threat warnings and a hit. The experiments ran on one Windows computer with graphics off, repeating the same three nonempty files. I would need more clean files to estimate how often a legitimate player might lose a point unfairly. Measuring how much time a game has to prevent a real disruption would also require observations during regular play.
 
+## Planned check for fair play
+
+I haven't measured how often this rule would cost a fair player a point in ordinary play. My first check will use a local copy of the game with scoring changes disabled. I'll play five fixed seeds twice each, once under normal load and once under added load, alternating which run goes first. I'll use my own inputs and keep challenge files out of these sessions.
+
+Before each run I'll record the build and seed. I'll compare the points actually earned with the decisions the rule would have made. I'll report the number of points wrongly withheld out of all eligible points, with late decisions and missing observations listed separately. I'll review every disagreement against its source events. Ten runs by one player can expose a failure but can't estimate a population error rate.
+
 ## Recheck the numbers
 
 I published the measurements for all 100 trials alongside a small program that recalculates the score counts and timing medians. From a copy of the study folder, run `python check.py` with Python 3.8 or newer. The checker uses the standard library. [Study folder](https://github.com/seaboose/Insight/tree/main/cases/surge-detection/) · [Results checker](https://github.com/seaboose/Insight/blob/main/cases/surge-detection/check.py)

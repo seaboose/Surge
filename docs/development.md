@@ -8,11 +8,14 @@ python -B -m unittest discover -s checks -v
 python -B scripts/check_release.py
 ```
 
+For the [public Windows C++ checks](../native/README.md#build-and-check-the-public-source), build the default x64 targets and run CTest. The separate worker check uses a harmless executable as a launch control. CI also compiles the package targets with testing disabled.
+
 ## Local results for 0.4.6
 
 | Check | Result |
 | --- | --- |
-| Source | 25 Node and 40 Python tests passed. The release check inspected 245 source files. |
+| Source | 25 Node and 40 Python tests passed. The release check inspected 248 source files. |
+| Native | Windows x64 Release with MSVC 19.44 and CMake 3.31.6 passed CTest. The worker rejected both executable inputs without a launch signal. The deliberate control produced both signals. |
 | Desktop | Mouse zoom and keyboard seeking preserved the selected record. After restart E1 opened #24, E2 opened #25 and E3 opened #15. |
 | Revisions | Editing cleared the review check. Rechecking evidence retained unsaved text and blocked export until the edit was resolved. |
 | Offline report | Edge displayed the literal markup and opened all three links without network requests. |

@@ -1,5 +1,19 @@
 # How I tested a claim about one hit
 
+## December 16, 2026 · Public x64 build
+
+- **Build** — Why did the package compile when a clean checkout failed?
+
+  I had turned testing off for packaging. The default CMake build still requested files from a separate validation kit. I reproduced the failure on `9ea35bc` and added a [public collector check](../native/collector_check.cpp) that reads my two lab DLLs. The private checks are opt-in. I left them out of these results.
+
+- **Inspection** — Would I notice if importing a file started it?
+
+  Codex ran my [worker check](../checks/check_file_inspection.py) with Python 3.12.16 on Windows x64. A valid record stayed open when the worker rejected an executable and a copy named as JSONL. Neither produced a launch event or marker. Running the harmless program deliberately afterward produced both. This checks the worker import path. I haven't repeated it through the packaged file picker.
+
+- **Reproduction** — What can someone repeat from GitHub?
+
+  I replayed the public comparison. Ten readings agreed across two ranges. The third had no samples. I removed instructions that assumed readers had a local 0.4.6 comparison file. My [fair-play check](insight-score-study.md#planned-check-for-fair-play) is still a plan.
+
 I built Surge to learn how to check a gameplay claim against a recording. My first mistake was assuming a timestamp identified a single event.
 
 ## December 15, 2026 · 0.4.6 candidate
