@@ -1,0 +1,7 @@
+# Preserve the exact bytes of the frozen build inputs.
+Source/** -text
+Config/** -text
+profiles/** -text
+scripts/** -text
+*.uproject -text
+*.uasset binary

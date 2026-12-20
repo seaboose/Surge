@@ -10,7 +10,13 @@ I changed the walking speed for a scripted run in Survive, my Unreal Engine test
 
 ![Surge replay at 20.006 seconds. The selected step exceeded the walking limit, and the evidence panel points to records 689–692.](https://raw.githubusercontent.com/seaboose/security-portfolio/c9e6c949ea904e00722670135eb56d33e9c443e7/assets/work/surge-review.webp)
 
-I’d like to compare my own sessions with AI-assisted runs. If I hid the labels, which differences would I still notice? A recording alone can’t establish whether someone used AI.
+## Survival 9.3.4
+
+I froze the mechanics of [Survival, my Unreal Engine game mode](survival/9.3.4/), to collect better data for AI behavioral analysis. Each action links back to the image the controller saw. That lets me check when the AI raised its shield separately from whether it blocked a hit.
+
+Across six fresh Easy seeds, the unchanged detector flagged all 18 AI rounds without direct movement and missed all 12 that used it. This small study shows how strongly the result depended on play style.
+
+[Study results and a script to check them](docs/survive-research/README.md)
 
 ## C++ in Surge
 
@@ -28,6 +34,6 @@ I ran [100 trials across five conditions](https://seaboose.me/#timing) in an ear
 
 Download [Surge 0.4.5 for Windows](https://github.com/seaboose/Surge/releases/tag/v0.4.5), extract the full ZIP and run `Surge.exe`. Choose **Try Demo → Survive** to open the included example. The Windows app is unsigned.
 
-The source on `main` is the 0.4.6 candidate. Its [guided replay](docs/review-guide.md) starts with **Review example**.
+The desktop source on `main` is the 0.4.6 candidate. The Survival 9.3.4 research project builds separately. Its [guided replay](docs/review-guide.md) starts with **Review example**.
 
 [Architecture](docs/architecture.md) · [Build and test](docs/development.md) · [Design decisions and AI use](docs/development-log.md) · [Security](SECURITY.md) · [License](LICENSE)

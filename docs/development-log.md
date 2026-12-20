@@ -1,5 +1,11 @@
 # How I tested a claim about one hit
 
+## December 20, 2026 · What could the controller see?
+
+I froze the mechanics in Survival 9.3.4 so I could compare controllers against the same rules. I linked each action to a sampled frame and checked whether the game accepted it. One Hard recording overflowed even though the game exited normally. I retained the partial log and repeated the reference case. The [standalone launcher](../survival/9.3.4/play.py) now checks for a complete recording.
+
+I tested the [source snapshot](../survival/9.3.4/) with an independent build and scripted round. The new study uses six fresh seeds and the previous detector without retraining. [Results and limitations](survive-research/README.md)
+
 ## December 16, 2026 · Public x64 build
 
 - **Build** — Why did the package compile when a clean checkout failed?
