@@ -2,11 +2,11 @@
 
 I wanted hands-on practice with detection engineering. I’ve always enjoyed competitive gaming, so I started with my own gameplay. Surge records movement on Windows and lets me trace an alert back to the events that triggered it.
 
-Writing incident reports taught me how hard it is to explain what I saw to someone who wasn’t there. If I told you one step in a minute of gameplay went 3.83 cm over the limit, could you find it in my report?
+When I wrote incident reports, I struggled to explain what I’d seen to someone who wasn’t there. For a speed alert, I wanted to be able to point to the two positions I’d used in the calculation.
 
-I changed the walking speed for a scripted run in Survive, my Unreal Engine test environment. The player moved 20 cm in about 33 milliseconds. My rule allowed 16.17 cm.
+I changed the walking speed for a scripted run in Survive, my Unreal Engine test environment. The player moved 20 cm in about 33 milliseconds. My rule allowed 16.17 cm. The difference was 3.83 cm.
 
-**[Follow the flagged step in your browser](https://seaboose.me/surge.html)**
+[Replay and speed calculation](https://seaboose.me/surge.html)
 
 ![Surge replay at 20.006 seconds. The selected step exceeded the walking limit, and the evidence panel points to records 689–692.](https://raw.githubusercontent.com/seaboose/security-portfolio/c9e6c949ea904e00722670135eb56d33e9c443e7/assets/work/surge-review.webp)
 
@@ -24,7 +24,7 @@ In [Survive’s Unreal Engine code](unreal/SurgeMovementLab/Source/SurgeMovement
 
 In a separate Windows experiment, I used the [C++ collector](native/code_range_collector.cpp) to compare selected bytes in my test DLL on disk and in memory. It also records which parts of the code it skipped.
 
-## Who gets the point?
+## Late reports and the score
 
 I ran [100 trials across five conditions](https://seaboose.me/#timing) in an earlier build of the game. In all 20 trials where Insight reported a file match in time, the game withheld the point. I deliberately delayed the same result in another 20 trials. The player kept the point every time.
 
