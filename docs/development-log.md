@@ -1,8 +1,14 @@
 # How I tested a claim about one hit
 
+## December 23, 2026 · How often did the bot actually give an order?
+
+In Study 5 the bot sent 23 attack clicks that never became orders. In Study 12 the opposite happened. An earlier order kept starting attacks. Counting the attacks overstated how often the bot made a new choice.
+
+I used Codex to help split the local recording and replay code and to check the archived results with a separate reader. The [study corrections](survive-research/README.md) keep the original scores and explain where a different interpretation fits the same records. The desktop source on GitHub is still the 0.4.6 candidate. I haven’t tested the new panel in an installed update.
+
 ## December 20, 2026 · What could the controller see?
 
-I froze the mechanics in Survival 9.3.4 so I could compare controllers against the same rules. I linked each action to a sampled frame and checked whether the game accepted it. One Hard recording overflowed even though the game exited normally. I retained the partial log and repeated the reference case. The [standalone launcher](../survival/9.3.4/play.py) now checks for a complete recording.
+I froze the mechanics in Survival 9.3.4 so I could compare controllers against the same rules. In the six-seed test I could reproduce the decisions from saved images. Eight requests lacked a timestamp, which limits what I can say about their timing. One Hard reference recording overflowed after 621 events. I retained the partial log and repeated the reference case. The [standalone launcher](../survival/9.3.4/play.py) checks for a complete recording.
 
 I tested the [source snapshot](../survival/9.3.4/) with an independent build and scripted round. The new study uses six fresh seeds and the previous detector without retraining. [Results and limitations](survive-research/README.md)
 

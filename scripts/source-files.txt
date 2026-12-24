@@ -153,6 +153,7 @@ docs/runtime-release-scope.md
 docs/standalone-demo.md
 docs/survive-investigations.md
 docs/survive-research/README.md
+docs/survive-research/hook-paths.svg
 docs/survive-research/means.json
 docs/survive-research/recheck.py
 docs/survive-research/rounds.csv
