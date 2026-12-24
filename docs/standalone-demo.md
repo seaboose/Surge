@@ -1,14 +1,10 @@
-# Surge and Survive: standalone demonstration
+# Record a Survive round and export the evidence on Windows
 
-The [browser preview](https://seaboose.github.io/Surge/) is a guided screenshot
-tour of an earlier version. The steps below use the Windows application.
+The controls below belong to the 0.4.6 candidate. To open the example in the [0.4.5 Windows release](https://github.com/seaboose/Surge/releases/tag/v0.4.5), choose **Try Demo → Survive**. The [browser preview](https://seaboose.github.io/Surge/) shows screenshots from an earlier version.
 
-Extract the entire combined Windows package into a new folder, then open
-**Surge.exe**. Keep its `resources` folder beside it. Unreal Editor, Python and
-Node are not required to run this package. The included game is a cooked Windows
-Shipping build with explicitly supported controlled practice modes.
+Extract the complete Windows package into a new folder. Keep `resources` beside **Surge.exe** and open the executable. The package includes a cooked Windows Shipping build of the game with controlled practice modes. It runs without Unreal Editor or a separate Python or Node installation.
 
-## Try a recording
+## Follow a timeline marker into a report
 
 1. Choose **Review example**. The simulated recording opens at the hit. Compare Fire #24 with Hit #25 in **Threat history**.
 2. To collect your own round, enter an alias in **Play & record**, choose a practice profile, and select **Play and record trial**.
@@ -21,30 +17,17 @@ To compare movement, record one scripted legal round and one controlled speed ro
 
 ## Saved work and updates
 
-Ordinary Windows launches keep Survive data under
-`%APPDATA%\surge-desktop\Survive`: telemetry, recordings, trials and investigations.
-Surge's other saved cases remain under the same application profile. Exported
-reports go to the location chosen in the save dialog.
+Survive saves its telemetry and trial records under `%APPDATA%\surge-desktop\Survive` along with recordings and investigations. Other cases stay in the same application profile. The save dialog controls the location of exported reports.
 
-Close Surge and finish any active game before replacing the application. Extract
-the replacement into a separate folder; keep the user-data folder. Do not copy
-old private recordings into the application payload. The source workspace's
-existing development recordings remain in their original location; the standalone
-package does not silently move or delete them.
+Finish the game and close Surge before replacing the application. Extract the replacement into a separate folder and keep your user data in place. Development recordings remain in the original workspace. Keep private recordings out of the application package.
 
 If game files or analysis assets are missing or inconsistent, extract a fresh
 complete copy. Packaged launches must not fall back to an installed Unreal editor
 or a developer Python installation. Keep both the original package ZIP and its
 matching manifest when preserving a demonstrated version.
 
-## What this demonstration establishes
+## Limits of a recorded comparison
 
-The project demonstrates a playable controlled environment, exact recording,
-measurement-based review, provenance checks and reproducible reporting. It is
-not a general anti-cheat product, authenticated human-input detector or measured
-human false-positive benchmark. Local hashes establish consistency, not trust in
-an unsigned client. The current candidate is unsigned.
+A saved report lets a reviewer check the selected records against a movement rule. It cannot identify who supplied the inputs or establish how often the rule flags people incorrectly. The candidate is unsigned. Matching hashes show that the bytes agree but cannot authenticate the client.
 
-See [workflow controls](survive-workflow.md) for timeline ranges, event clusters,
-replay, resizable panels and report revisions. Development tests, build tools,
-source recovery archives and private data are separate from this runtime package.
+See [workflow controls](survive-workflow.md) for event clusters and replay settings. The runtime package excludes development tools and private data.

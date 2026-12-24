@@ -1,8 +1,8 @@
-# How Surge works
+# How Surge resolves a replay selection to a source record
 
-I built this as a self-study project. The design question is how to keep a replay selection reproducible when multiple events have the same time.
+A timestamp alone can put the viewer on the wrong event. Surge stores the recording ID and sequence number so the worker can resolve the exact record when a reviewer follows a citation.
 
-## Trace one recording
+## From a recorded event to an offline report
 
 ```mermaid
 flowchart LR
@@ -17,42 +17,53 @@ flowchart LR
   C -->|Verify fingerprints| G
 ```
 
-Start at [ThreatTrace](../desktop/src/survive/ThreatTrace.jsx). It displays the result of a [pure grouping function](../desktop/src/survive/threat-trace.mjs) and routes each click through the existing replay selection. The trace is a view. The worker retrieves the original source record when the analyst attaches it.
+[ThreatTrace](../desktop/src/survive/ThreatTrace.jsx) groups events for display using a [pure function](../desktop/src/survive/threat-trace.mjs). A click selects a sequence. When the analyst attaches that event, the worker retrieves the original source record.
 
-[ReplayControls](../desktop/src/survive/ReplayControls.jsx) handles user input. The [replay clock](../desktop/src/survive/useReplayClock.jsx) advances time. Neither can substitute a timestamp for a selected sequence. The [report model](../desktop/src/survive/investigation-model.mjs) controls when a user can record a review in the editor and clears it on edits. That flag describes an author's judgment. Verification compares a stored card with the original source.
+[ReplayControls](../desktop/src/survive/ReplayControls.jsx) handles input while the [clock](../desktop/src/survive/useReplayClock.jsx) advances playback. An explicit selection takes precedence over clock time. The [report model](../desktop/src/survive/investigation-model.mjs) records the author’s review and clears it on edits. Verifying a saved card against the recording is a separate operation.
 
-In [InvestigationManager](../survive_investigations.py), follow `attach` into `_material`. A card pins the original record with its source fingerprints. `resolve` returns the verified replay and exact row together. A changed recording blocks navigation. The stored card remains readable. `export` uses the selected revision's history and renders escaped text into a static document.
+In [InvestigationManager](../survive_investigations.py), `attach` calls `_material` to pin the original record with its source fingerprints. On return, `resolve` retrieves the verified replay and exact row together. A changed recording blocks navigation while the stored card stays readable. The `export` operation uses the selected revision’s history and escapes text for a static document.
 
-Trial metadata is optional for individual replay. If it fails to load, study comparison stays unavailable. A missing trial could change a denominator. Missing events in a truncated view also leave the warning interval unavailable.
+A missing trial can change the denominator, so Surge disables study comparison if trial metadata fails to load. Individual replay remains available. If a truncated view omits an event required to compute the warning interval, that interval remains unknown.
 
-## Other evidence paths
+## Which process controls the files?
 
-The renderer displays a paged view of the investigation. The Electron main process owns native file dialogs, clipboard access, and the Python worker. The worker holds the datasets and returns bounded results over process pipes.
+The renderer receives a paged view of the investigation. Electron’s main process controls native file dialogs and clipboard access. It starts the Python worker, which holds the datasets and returns bounded results over pipes.
 
-The renderer cannot choose arbitrary filesystem paths or run commands. Every request is checked against an allowed operation. Investigation requests also require the current workspace revision; capture status and lifecycle use their own bounded commands. Replacing data or changing settings invalidates stale findings and comparison results.
+The renderer can request only approved operations and cannot supply arbitrary paths or run commands. Investigation requests also require the current workspace revision. Capture and status use separate commands. Replacing data or changing settings invalidates earlier findings and comparison results.
 
-`engine.py` parses bounded inputs, validates configuration, fits reference profiles, applies rules, and saves reproducible cases. Numeric profiles use a median and scaled median absolute deviation. Grouped profiles require enough reference observations; unsupported groups use the global profile with an explicit gap.
+The Python process runs with the user’s OS permissions. Renderer isolation leaves those permissions in place. See [security notes](../SECURITY.md) before importing files.
 
-`evaluation.py` loads a separate source-bound label file. Labels do not enter the detector. Unknown targets count as missed, and unresolved legitimate records remain visible. Per-group counts help expose regressions hidden by an overall score.
+## Rules, evaluation and saved cases
 
-`desktop_worker.py` connects the engine to investigation views. `workflow.py` handles policies and alerts. `comparison.py`, `mapping_checks.py`, and `record_search.py` keep comparison, import guidance, and search independent of presentation.
+| Module | Responsibility |
+| --- | --- |
+| `engine.py` | Validate inputs and settings, fit reference profiles, apply rules and save cases. Numeric profiles use the median and scaled median absolute deviation. A group with too few observations falls back to the global profile and records the gap. |
+| `evaluation.py` | Load source-bound labels after detection. Count unknown targets as missed and keep unresolved legitimate records visible. Group counts can expose a regression hidden by the overall score. |
+| `desktop_worker.py` | Connect the engine to investigation views. |
+| `workflow.py` | Apply policy and handle alerts. |
+| `comparison.py`, `mapping_checks.py`, `record_search.py` | Compare datasets, guide imports and search records independently of the interface. |
 
-Saved cases embed data, settings, and fingerprints. Opening a case recomputes its result before accepting it. Fingerprints detect content changes; they are not signatures or proof that the source is trustworthy.
+Saved cases include their inputs and settings. Opening a case recomputes the result. Fingerprints reveal changes to the stored bytes but cannot establish who supplied them.
 
-Survive adds an owned-game evidence path. `survive_study.py` launches finite
-trials; `survive_capture.py` retains exact game telemetry while inspection uses
-stable snapshots. The v3 adapter derives movement constraints from reviewed
-profiles. Replay, timeline and raw records share one selection. Investigation
-revisions bind narrative citations to source bytes before exporting a standalone
-HTML report. Trial conditions and independent assessments remain outside detector
-inputs. See the [source guide](code-map.md) and [Survive workflow](survive-workflow.md).
+## Survive trial records and independent labels
 
-Optional owned-app collection follows this path: `surge_owned_app` links the C++ measurement library, writes complete range samples to an inherited pipe, and receives only Stop from the desktop. `native_stream.py` validates frames on a reader thread and retains at most 500 full samples. `native_integrity.py` applies the frozen local baseline registry and calculates per-sample coverage. Collection never modifies approvals.
+`survive_study.py` launches finite trials. During capture, `survive_capture.py` preserves the game’s exact telemetry and supplies a stable snapshot for inspection. The v3 adapter derives movement constraints from reviewed profiles. Trial conditions and independent assessments stay out of the detector inputs.
 
-The owned DLL declares bounded export pairs in a versioned read-only descriptor. C++ validates its PE layout and reports a complete partition of executable file-backed bytes into selected ranges and explicit exclusions. `integrity_manifest.py` independently verifies this partition at the import boundary. Approvals bind the entire versioned declaration; legacy approvals cannot authorize it. Snapshot retention also uses an encoded-byte budget so larger manifests remain replayable within the existing import limit. Whole-sample eviction stays visible as incomplete collection.
+Replay and the timeline use the same selected source record. Investigation revisions bind citations to source bytes before exporting a standalone HTML report. See the [source guide](code-map.md) and [Survive workflow](survive-workflow.md).
 
-The native writer queue is bounded to 32 frames; sequence gaps carry transport-drop counts. Each sample carries process identity, UTC observation times and monotonic elapsed time. A clean ending accounts for trailing drops. The worker reports failed, stale, dropped or evicted evidence separately from measured range results. Missing observations cannot become clean comparisons.
+## Native samples, exclusions and dropped observations
 
-Inspect copies the retained window into a normal dataset and analyzes it. The list and inspector therefore stay stable while collection continues. Stop ends capture and opens its last window. Export saves the current capture window; Save case saves the inspected investigation. The independent validation controller records actions separately and never supplies scenario labels to detection. See [native evidence](../native/README.md) for the protocol, scope and sampling limitations.
+The optional `surge_owned_app` links the C++ measurement library and sends complete range samples through an inherited pipe. The only command it receives from the desktop is Stop. On the reader thread, `native_stream.py` validates frames and retains at most 500 full samples. A byte limit also applies. Evicting a whole sample marks collection incomplete. `native_integrity.py` computes per-sample coverage from the frozen local baseline registry, which collection leaves unchanged.
 
-The Python process runs with the user's OS permissions. Isolation from the renderer reduces exposure, but it is not an operating-system sandbox for untrusted files. See the security notes for the trust boundary.
+The owned DLL declares bounded export pairs in a versioned read-only descriptor. C++ validates its PE layout and divides executable file-backed bytes into selected ranges and explicit exclusions. At import, `integrity_manifest.py` independently verifies that partition. Approval covers the whole versioned declaration. A legacy approval cannot authorize a new declaration.
+
+The writer queue holds 32 frames. Each sample identifies the process and carries UTC observation times plus monotonic elapsed time. Sequence gaps report transport drops, including trailing drops on a clean shutdown. The worker reports failed or stale evidence separately from measured results. Missing observations cannot count as clean comparisons.
+
+| Action | Effect on saved evidence |
+| --- | --- |
+| Inspect | Copy the retained window to a stable dataset for analysis while collection continues. |
+| Stop | End capture and open the last window. |
+| Export | Save the current capture window. |
+| Save case | Save the investigation under inspection. |
+
+The independent validation controller records actions separately so the detector never sees scenario labels. See the [native sampling limits](../native/README.md).

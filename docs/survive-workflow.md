@@ -1,109 +1,79 @@
-# Play & record, review, explain, export
+# Record a Survive round and trace a finding back to the game
 
-I use this practice game to learn what I can infer from a recording. For a first investigation, choose **Review example** on Home. In **Threat history**, click **Fire #24** and **Hit #25**. The dashed circle marks a recorded impact. Read **Raw source record** to confirm both events use tick 123. You can attach each event separately. A game clock cannot establish when a player saw a warning.
+**Fire #24** and **Hit #25** both occur at tick 123 in the eight-second simulated example. To see why the event number matters, choose **Review example** on Home in 0.4.6. Select each event in **Threat history** and check its **Raw source record**. The dashed circle marks a recorded impact. You can attach each event separately, even though they share a timestamp. Neither time tells you when a player saw a warning.
 
-A disabled recording uses a game profile this build cannot read. Keep the original build to review it. If the study list is unreadable, comparison stays unavailable while individual compatible recordings remain accessible.
+A disabled recording uses a game profile this build cannot read. Keep the original build to review it. If the study list fails to load, comparison stays unavailable while compatible recordings still open individually.
 
 ## Record a new round
 
-In the standalone product, open `Surge.exe`; in the developer workspace, use
-`Start-Surge.cmd`. Choose **Play & record**. The four-step bar keeps
-round setup and recording together, followed by review, investigation and export. Each step shows its own focused view. Changing steps preserves
-the selected evidence and report draft; leaving Review stops replay playback.
-Secondary settings, definitions and source details expand when needed.
+Open `Surge.exe` in the standalone product or `Start-Surge.cmd` in development. Changing steps preserves the selected evidence and report draft. Leaving Review stops replay playback.
 
-1. **Play & record:** in **Round setup**, choose an alias, input condition, seed, phase and profile. **Play and
-   record trial** arms recording before launching one 60-second game. Right-click
-   moves; S stops movement, Q dashes and E blinks. Practice sessions are excluded
-   from comparison rates. The launcher waits for the current owned game to exit
-   before allowing another trial.
-   Setup collapses when capture starts; reopen it to inspect your choices.
-   The recording strip shows game elapsed time, recorder elapsed time,
-   received records and receipt freshness. In the game, the HUD distinguishes
-   telemetry being written from Surge receiving it. **F10** or the HUD's **Stop
-   recording** button stops only the recorder. Gameplay continues and a partial
-   recording remains partial/Unknown. A missing or stale heartbeat is unavailable,
-   never a healthy fallback. **Inspect live recording** opens Review; **Pause view** pauses
-   inspection, not recording. Recorder diagnostics are available on demand.
-   Use **Recordings** to rename a saved round, open it, or record an existing or upcoming game source.
-   The default name uses the session type and local recording date and time. Choose **Rename** to give it your own name.
-   **Open example** loads an eight-second simulated recording. It supports the same evidence links and report workflow.
-   Review and Explain unlock when a recording is loaded. Export also requires a report.
-2. **Review:** when recording finishes, choose **Review this session**. Completion
-   does not replace a paused view or a different saved session. A compact summary
-   keeps duration, Review findings and Unknown observations visible. Expand it
-   for hits, avoided initial threats, sampled coverage and metric definitions.
-   Missing measurements are not displayed as zero.
-3. **Explain:** select a timeline marker, graph interval or event row. Replay,
-   selected time, measurements and exact raw evidence share that selection.
-   **Add selection to investigation** pins the moment and attaches it to a clean
-   open report in one click. If a report must be created or saved first, the pinned
-   selection stays available without discarding notes or moving the replay.
-   When the open investigation already includes this selection, Review and Explain show its evidence ID, for example **Attached as E2**.
-   In Review, select **Attached as E2** to jump to that card in Explain. Choose **Back to replay** on the card to return to the same playhead position, evidence selection and zoom range.
-   Choose **New investigation** or a saved title in the investigation picker. Review the attached evidence, then write and cite it.
-   Report switching, authorship and revision history expand on demand.
-4. **Export:** the readiness panel checks saved text, citations, current source
-   verification, the question/conclusion and analyst review. **Recheck evidence**
-   preserves unsaved notes. Drafts and incomplete investigations can still be
-   exported with visible warnings; unsaved changes and unknown citation IDs must
-   be addressed first. Export rechecks sources and writes a new HTML file without
-   overwriting an existing report. **Continue to export** opens a focused preview
-   and readiness view; **Edit report** returns to the preserved writing state.
+1. Choose **Play & record**. In **Round setup**, select your alias, input condition, seed, phase and profile. Practice sessions stay out of comparison rates.
+2. Select **Play and record trial**. Surge starts the recorder before launching a 60-second game and waits for that game to exit before allowing another trial. Reopen the collapsed setup panel to check your choices.
+3. Right-click to move. S stops movement, Q dashes and E blinks.
+4. Use **Inspect live recording** to open Review. **Pause view** freezes inspection while recording continues. F10 or the HUD’s **Stop recording** ends only the recording. The game keeps running and the partial recording remains Unknown.
+5. Choose **Review this session** when capture ends. Completion leaves a paused view or a different saved session in place.
 
-## A focused review layout
+The recording strip shows both clocks and the number of records received. Check receipt freshness to distinguish a game writing telemetry from Surge receiving it. A missing or stale heartbeat leaves status unavailable. Expand diagnostics to investigate a gap.
 
-Replay and selected evidence sit together. Drag their divider, or focus it and
-use Left/Right, to change the available space. Home/End select the limits;
-**Reset review layout** restores the default split. Narrow windows stack the panes.
-Resizing never changes the selected moment or evidence.
+**Recordings** lets you open or rename a saved round and record an existing or upcoming game source. The default name uses the session type and local date and time. **Open example** loads the simulated recording. Loading any recording enables Review and Explain. Export also requires a report.
 
-The inspector shows the assessment, observed/allowed values, coverage, event and
-time first. Field help explains the value and its limits. Identifiers, source details and raw JSON expand individually.
-In **Replay tools**, change the camera, enlarge the map or switch colors. Mark a location or the current player position. These personal map notes stay on this device and reopen the linked moment. For a portable citation use **Add selection to investigation**.
-**Timeline** opens first. Choose **Movement** or **Event records** to switch views, or use **Show together** to inspect the same selection in several views.
-**Compare recordings** opens a second saved recording alongside the current summary. Study comparison and labels are available there.
+## Attach a moment in Review and cite it in Explain
 
-## Time and visual meaning
+The summary shows duration and counts of Review and Unknown observations. Expand it for hits, avoided initial threats, sampled coverage and definitions. Missing values stay unavailable.
+
+Select a marker, graph interval or event row. The replay and inspector now refer to the same moment and source evidence. **Add selection to investigation** attaches the selection to a clean open report. If you need to save a draft or choose **New investigation** first, Surge keeps that moment pinned without discarding notes or moving the replay.
+
+For an existing attachment, follow its ID, such as **Attached as E2**, from Review to the card in Explain. **Back to replay** restores the selected evidence and zoom range at the same time. Use the investigation picker to switch reports. Expand authorship and revision history as needed.
+
+## Export a report with its verification status
+
+Choose **Continue to export** to preview the report. The readiness panel checks saved text, citations, source verification, the question and conclusion, and analyst review. **Recheck evidence** preserves unsaved notes. **Edit report** returns to the preserved draft.
+
+Drafts and incomplete investigations can be exported with warnings. Save edits and resolve unknown citation IDs before export. Surge rechecks the sources and writes a new HTML file without overwriting an existing report.
+
+## Change the layout without losing your selection
+
+Drag the divider between replay and evidence, or focus it and use the left and right arrow keys. Home and End select the limits. **Reset review layout** restores the default split. Narrow windows stack the panes. Resizing preserves the selected moment.
+
+The inspector shows the assessment and observed values alongside the allowance, coverage, event and time. Expand field help, identifiers, source details or raw JSON individually.
+
+Use **Replay tools** to adjust the camera, map size or colors. Mark a location or the current player position to reopen that moment on this device. For a portable citation choose **Add selection to investigation**.
+
+**Timeline** opens first. Switch to **Movement** or **Event records**, or use **Show together** to inspect a selection in multiple views. **Compare recordings** opens a second saved recording alongside the current summary. Study comparison and labels are available there.
+
+## Read the clocks and coverage indicators
 
 | Display | Meaning |
 | --- | --- |
 | Game elapsed / replay time | Recorded simulation time in seconds. |
 | Recorder elapsed | Time the recorder has been running, including game startup. |
-| Last receipt age | Time since source bytes were received; not network latency or reaction time. |
+| Last receipt age | Time since receipt of source bytes. This cannot establish network latency or reaction time. |
 | Sampled coverage | Fraction of game time supported by sampled position intervals. Near-100% values remain visibly below 100%. |
 | Avoided initial threats | Initially threatening geometry that expired without a hit. This excludes terrain and does not establish that a particular input caused a dodge. |
-| Amber Review | A measurement needs investigation; not an automatic cheating verdict. |
-| Grey Unknown / missing data | Evidence is unavailable or unsupported; not a clean result. |
-| Cyan verified | Source consistency was checked; not authenticated human input. |
+| Amber Review | A measurement needs investigation. It cannot establish cheating. |
+| Grey Unknown / missing data | Evidence is unavailable or unsupported. Leave it out of clean counts. |
+| Cyan verified | Surge checked source consistency. Input origin remains unauthenticated. |
 
-Click or drag the full-round timeline to seek. Seeking pauses replay and leaves
-the arena and inspector at the same moment. Arrow keys move 0.1 s; Shift+arrow
-moves 1 s. Home/End jump to the ends. Open **Time & zoom** for an exact time or
-viewing range. **Zoom range** changes dragging to range selection; close the tools
-to seek again. **Follow selected moment** restores the moving window.
-Changing the viewed range does not change the selected evidence or replay time.
+## Seek and zoom without changing a citation
 
-Three lanes distinguish Review (amber diamond), Coverage (hollow square),
-and recorded Events (muted dot). **Filter events** narrows the display by kind. Nearby markers become counted clusters: open one to choose its exact
-event. Single markers and listed events support Enter/Space. Grey spans mark gaps
-greater than 150 ms between recorded positions, including gaps crossing the viewed
-range. The overview's missing-data indicators stay visible when event filters are
-off. Bounded display omissions have an explicit warning and are not called gaps.
+| Control | Effect |
+| --- | --- |
+| Click or drag the full-round timeline | Pause replay and move the arena and inspector to the same time. |
+| Arrow / Shift+arrow | Move 0.1 s / 1 s. |
+| Home / End | Move to the beginning or end. |
+| **Time & zoom** | Enter an exact time or viewing range. |
+| **Zoom range** | Drag to select a range. Close the tools to seek again. |
+| **Follow selected moment** | Restore the moving window. |
 
-**Play replay** uses 0.5×, 1× or 2× recorded game-time progression. Pausing,
-selecting a marker or hiding the window stops replay progression. Live recording
-continues independently. Raw-record inspection resumes when playback is paused
-to avoid queuing a request for every animation frame. Positions are not invented
-across sample gaps or blinks; reconstructed projectile flight remains labelled.
+Changing the viewed range preserves the selected evidence and time. The Review lane uses amber diamonds, Coverage uses hollow squares and Events uses muted dots. **Filter events** narrows the display by kind. Open a counted cluster to pick an individual event. Enter or Space activates a single marker or listed event.
 
-The recorder/HUD status channel is local and unsigned, tied to the owned trial
-and its recording. It can request only recorder stop. It is separate from the
-31-field telemetry stream, detector inputs and study labels. Closing the owned
-game allows a short final drain; an incomplete source cannot become a complete
-round merely because its process exited.
+Grey spans mark gaps greater than 150 ms between recorded positions, including gaps that cross the viewed range. Overview gap indicators remain visible with event filters off. A display limit produces a separate warning.
 
-Use [study guidance](survive-study.md) for repeated collection and independent
-labels, and [investigation guidance](survive-investigations.md) for source/revision
-integrity. Human comparison data still requires actual play and independent
-review; automated verification sessions are not a human baseline.
+**Play replay** advances at 0.5×, 1× or 2× recorded game time. Selecting a marker or hiding the window pauses replay while live recording continues. Raw inspection resumes on pause to avoid queuing one request per animation frame. Replay leaves positions unknown across gaps and blinks. Reconstructed projectile flight carries a label.
+
+## What the recorder can confirm at shutdown
+
+The local, unsigned HUD channel links the trial to its recording and can request only recorder stop. It stays separate from the 31-field telemetry stream, detector inputs and study labels. The recorder briefly drains pending data when the game closes. A normal exit alone cannot establish completeness.
+
+See [study guidance](survive-study.md) for repeated collection and independent labels, and [investigation guidance](survive-investigations.md) for source and revision checks. Human comparisons require actual play and independent review. Automated sessions cannot supply a human baseline.

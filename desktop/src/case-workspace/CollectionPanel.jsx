@@ -94,14 +94,14 @@ export default function CollectionPanel({
             ? "Captured evidence available."
             : "Ready to collect.";
   const guidance = openedCase
-    ? "Saved case remains open below. Inspect snapshot or Stop collection will replace it with captured evidence; the saved copy stays unchanged."
+    ? "Saved case remains open below. Inspect snapshot or Stop collection replaces this view without changing the saved case."
     : savedNotice?.revision === state.revision
       ? "You can continue reviewing or start another capture."
       : capture?.error
-        ? "Review the reported issue. The viewed evidence is unchanged."
+        ? "The error left the evidence on screen unchanged."
         : running
           ? inspectedCurrentCapture
-            ? "Your viewed snapshot stays fixed. Stop collection opens the final snapshot."
+            ? "Stop collection opens the final snapshot. Until then, the current view stays fixed."
             : observationsReady
               ? "Inspect a snapshot while collection continues."
               : "You can stop collection at any time."
@@ -253,28 +253,26 @@ export default function CollectionPanel({
       </div>
       <details className="capture-disclosure">
         <summary>About this source</summary>
+        <p>These readings come from a controlled process launched by Surge.</p>
         <p>
-          This built-in workflow captures observations from a controlled process
-          launched by Surge.
+          After Start collection, use Inspect snapshot to review a fixed set of
+          readings while new samples arrive. Stop collection opens the final
+          snapshot so you can save it immediately.
         </p>
         <p>
-          Start collection gathers fresh observations. Inspect snapshot analyzes
-          a fixed set while collection continues. Stop collection opens the
-          final snapshot, ready to save; no second inspection is needed.
+          Review marks a rule match, such as a changed range or an unapproved
+          build. If the evidence is missing or incomplete, the result is
+          Unknown.
         </p>
         <p>
-          No finding means no issue was detected in the checked evidence. Review
-          flags a change or another rule match, such as an unapproved build.
-          Unknown means evidence is missing or incomplete.
+          No finding is the expected result for the unchanged, approved build.
+          Only configured code ranges are checked. A match says nothing about
+          the rest of the app, and a difference alone cannot establish intent.
         </p>
         <p>
-          For the unchanged, approved baseline, No finding is the expected
-          result. Only configured code ranges are checked; this does not prove
-          the whole app is safe or that a flagged observation is malicious.
-        </p>
-        <p>
-          Save case keeps the inspected evidence, settings, and results in your
-          library. Export captured records saves the collection window as JSONL.
+          Save case keeps the inspected evidence and results with the settings
+          used. Choose Export captured records for a JSONL copy of the
+          collection window.
         </p>
       </details>
       <details className="capture-disclosure">

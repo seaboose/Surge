@@ -1,13 +1,8 @@
 # Historical walking-only telemetry v1
 
-Survive now writes `survive-v2`; use `prepare_v2.py` and
-[the v2 contract](survive-design.md). This document and the original adapter are
-retained for earlier walking-only evidence. The formats are not interchangeable.
+The current game emits [`survive-v3`](telemetry-v3.md). Use [`prepare.py`](../telemetry/prepare.py) only for earlier `surge-movement-v1` captures and [`prepare_v2.py`](../telemetry/prepare_v2.py) for `survive-v2`. These formats have different limits. The [current design](survive-design.md) documents the later game’s input behavior.
 
-UTF-8 JSON Lines, one flat object per server sample. No account, machine, user,
-process path or network-address identifiers. `session_id` is a fresh opaque GUID
-per spawned unit/capture. It is not persistent player identity. Source is local,
-unsigned and editable; a GUID and file hash do not establish authenticity.
+Each server sample is a flat UTF-8 JSON object on one line. The stream excludes account, machine and user identifiers as well as process paths and network addresses. Each spawned unit receives a fresh session GUID. The files are local and unsigned. Neither a GUID nor a matching file hash authenticates the source.
 
 | Field | Meaning |
 |---|---|
@@ -18,42 +13,39 @@ unsigned and editable; a GUID and file hash do not establish authenticity.
 | x_cm, y_cm, z_cm | Server actor world position in centimeters |
 | movement_mode | `walking` or `other`, from CharacterMovement |
 
-Capture is authority-only, at most once every 0.1 simulation seconds, with no
-catch-up samples. Limits per spawned unit: 600 simulation seconds, 6001 rows,
-4 MiB UTF-8 bytes. GameMode admits up to four simultaneous units. Capture stops
-at a limit or write failure; there is no silent ring-buffer eviction or reuse of
-the session filename. Disconnect destroys the character. Files are not deleted
-automatically. New sessions can create more files; the operator must bound disk
-retention between runs. File I/O is synchronous in this small skeleton; measure
-tick impact before considering an asynchronous bounded writer.
+## Historical capture and conversion limits
 
-The adapter reads at most 4 MiB + 1 byte, limits line length to 2048 characters,
-requires 2–6001 rows, exact fields, finite bounded numbers, contiguous sequence,
-one session and strictly increasing elapsed time. Missing/reordered samples,
-duplicate keys, labels, mixed sessions and malformed input reject the whole
-conversion. A complete prefix of a truncated capture can still parse: inspect
-server logs and reconcile planned duration/row count before claiming coverage.
-EndPlay logs row/byte counts and failure state; it is not a signed completion
-manifest. No interval after the last retained sample is covered.
+Only the server authority sampled the game, at most once per 0.1 simulation seconds, without catching up missed samples. GameMode admitted up to four simultaneous units.
 
-For adjacent valid samples:
+| Item | Limit or behavior |
+| --- | --- |
+| Capture per spawned unit | 600 simulation seconds, 6,001 rows or 4 MiB of UTF-8 data, whichever came first |
+| Input to the adapter | Reads at most 4 MiB plus one byte and accepts at most 4 MiB |
+| Sample count and line length | 2–6,001 rows and at most 2,048 characters per line |
+
+Capture stopped on a write failure or when it reached a limit. It never evicted earlier rows or reused a session filename. Disconnect destroyed the character. Operators managed retention because new sessions could create more files without deleting old ones. The original writer used synchronous I/O. Measure its effect on tick time before considering a bounded asynchronous writer.
+
+The adapter requires exact fields with finite, bounded numbers. It rejects mixed sessions, duplicate keys, labels, malformed input and missing or reordered sequence numbers. Elapsed time must increase strictly.
+
+A truncated capture may contain a valid prefix. Check the planned duration and row count against the server logs before claiming coverage. EndPlay records row and byte counts plus failure status, without a signed completion manifest. Coverage ends at the last retained sample.
+
+## Walking allowance between adjacent samples
 
 `distance_cm = hypot(dx, dy)`
 
 `excess_cm = distance_cm - 600 * dt_s - 10`
 
-The fixed 600 cm/s policy comes from reviewed game design, not a mutable speed
-field in evidence. Ten cm is an initial positional tolerance, to freeze before
+The reviewed walking policy fixes speed at 600 cm/s. An incoming record cannot change that limit. Ten cm is an initial positional tolerance, to freeze before
 held-out collection and validate empirically. Review when `excess_cm > 0`.
 Intervals are eligible only when both endpoints are walking and 0.05 ≤ dt ≤ 0.5
 seconds. Otherwise `excess_cm` is null, making Surge's rule input unavailable
 and producing Unknown. Metadata includes interval, distance, fixed limit,
-tolerance and coverage explanation; labels and action logs remain external.
+tolerance and coverage explanation. Labels and action logs remain external.
 
 This measures a lower bound on horizontal travel (straight-line displacement).
 Corners can hide excess path speed. No conclusion covers between-sample loops,
 unsupported modes, missing tail records, tampered server evidence or modified
 policy. Endpoint modes cannot prove an interval contained no intermediate mode
-change. The first sample supplies position only; no verdict precedes it.
+change. The first sample supplies position only. The first verdict requires two samples.
 Legitimate slopes, knockback, dashes and teleports need explicit model revisions
 before inclusion. Network arrival timing is never used as movement time.

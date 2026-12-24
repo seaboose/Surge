@@ -1,8 +1,12 @@
-# Native evidence
+# Measure code ranges in the included Windows DLL
 
-Surge recognizes `surge-native-integrity-v1` JSONL automatically. Use **Open evidence**, select a capture, then **Analyze**. No additional screen, plugin, or mapping is required. Select a finding to see its observed and expected code hashes. The record inspector's **Record details** disclosure shows the range and baseline fingerprint; **Source values** retains the complete observation.
+The default collector samples 15 bytes across two routines. A change outside those bytes or one reversed between samples can escape observation. **No finding** applies only to the approved ranges the collector could read.
 
-The reusable `surge_collector` C++ library measures memory. The separate `fixture_runner.cpp` executable loads our owned DLL and creates test scenarios. The collector has no mutation or scenario API. The separate validation kit includes collection and parser checks. This is separation of responsibilities within an owned process, not a new security boundary. It loads only the two fixed fixture DLLs beside itself, reads its own process, and accepts no arbitrary PID, address, or DLL path. It does not attach to games or Vanguard. The controlled memory-change scenario changes one byte in the fixture's code range, never executes that altered code, and restores it before exit.
+To inspect a saved `surge-native-integrity-v1` JSONL capture, choose **Open evidence**, select the file and run **Analyze**. Select a finding to compare observed and expected code hashes. **Record details** shows the range and baseline fingerprint. **Source values** preserves the complete observation.
+
+The C++ library `surge_collector` measures memory in its own process. A separate executable, `fixture_runner.cpp`, loads one of two fixed DLLs beside it and sets up each scenario. Neither accepts an arbitrary PID, address or DLL path. The runner has no attachment to games or Vanguard.
+
+In the controlled memory-change test the runner changes one byte in the sample’s code range and restores it before exit. The altered code never executes. The collector library exposes no mutation or scenario API. Both components still share the same process.
 
 ## Build and check the public source
 
@@ -14,7 +18,7 @@ cmake --build native/build --config Release
 ctest --test-dir native/build -C Release --output-on-failure --no-tests=error
 ```
 
-[The C++ check](collector_check.cpp) reads both lab DLLs from disk. It checks which exported ranges the collector reports and whether the expected bytes differ only where the fixtures change. It also checks for loaded lab modules at the end. It does not start a runtime capture.
+[The C++ check](collector_check.cpp) compares both lab DLLs on disk. It verifies the exported ranges and checks that expected bytes differ only where the fixtures change. At the end it checks for loaded lab modules. No runtime capture starts during this test.
 
 ### Does importing a file launch it?
 
@@ -37,74 +41,90 @@ That directory omits both test executables. The capture commands below use the d
 
 ## Approve and collect
 
-Approval is an explicit decision after reviewing your own fixture build. Collection never creates or updates a baseline. **Native lab uses v2**; v1 remains available for internal checks and command-line scenarios.
-
-After building and reviewing the included v2 fixture, approve that exact build from the repository root:
+Native lab uses v2. After reviewing the included v2 fixture, run the following command from the repository root to approve that exact build.
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/native_capture.py approve --build v2 --reason "Reviewed the included v2 fixture build for the local demo"
 ```
 
-This writes the local `native/baselines.json` registry. Approval binds this DLL's fingerprint, selected code bytes and complete coverage declaration; it does not approve every v2 build or the whole process. A different DLL fingerprint or coverage declaration requires a separate review and approval.
+The command writes the local `native/baselines.json` registry. Approval binds the DLL fingerprint and selected bytes to the complete coverage declaration. A different DLL or a change to that declaration requires a new review even when the selected bytes stay the same.
 
-**Before starting another session**, use **Export captured records** to save any records you want to keep as JSONL. A new session replaces the capture window. **Save case** saves the investigation you inspected.
+A new session replaces the capture window. Use **Export captured records** to keep the current window as JSONL before starting again. **Save case** saves the investigation under inspection, which can contain an earlier snapshot.
 
-- In the 0.4.6 candidate, open **Native lab**.
-- In the 0.4.5 release, open **Try Demo → Code integrity**.
+| Version | Open collection |
+| --- | --- |
+| 0.4.6 candidate | **Native lab** |
+| 0.4.5 release | **Try Demo → Code integrity** |
 
-Select **Start collection**. To review a snapshot while collection continues, choose **Inspect snapshot**. The records you’re reading stay in place. **Stop collection** ends the session and opens the final retained snapshot.
+Choose **Start collection**. Imported evidence stays visible until you choose **Inspect snapshot** to inspect a fixed copy or **Stop collection** to end the session and open its final retained window.
 
-Existing imported evidence stays visible until you inspect a snapshot or stop collection. Complete observations of the unchanged approved ranges should show **No finding**.
+The app samples every 500 ms and stops after ten minutes. It retains up to 500 full samples within 8 MiB of encoded data, including space for metadata. Older samples can leave the window before the session ends.
 
-The app samples every 500 ms, holds up to 500 full samples, and stops after ten minutes. An 8 MiB encoded-byte budget, including space reserved for snapshot metadata, keeps larger manifests within Surge's import limit. This is a bounded recent window, not an archive of the entire session. Removed older samples and transport drops produce an Unknown collection-health record. Failed collection and current staleness produce health evidence; readable ranges retain their own measured verdicts. After collection recovers, a pause remains visible in retained elapsed timestamps but is not guaranteed a health record in the final export. No baseline file means the build requires review. If approval changes while collection is running, stop and start another capture: each session freezes its baseline registry at startup.
+Evictions and transport drops produce an Unknown collection-health record. Failed or stale collection also appears separately from verdicts for readable ranges. After recovery, elapsed timestamps can still show a pause even when the final export lacks a corresponding health record.
+
+Collection loads the registry once at startup and never changes it. A missing registry leaves the build awaiting review. If approval changes during collection, stop and start a new session to use the new registry.
 
 ## Optional command-line scenarios
 
-After the v2 approval above, these commands capture the owned fixture's normal and controlled-change scenarios:
+The command-line tool defaults to v1 for internal checks. Keep `--build v2` in these commands to use the approved fixture from Native lab.
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/native_capture.py capture --build v2 --scenario clean --output native/captures/clean.jsonl
 .\.venv\Scripts\python.exe scripts/native_capture.py capture --build v2 --scenario memory-change --output native/captures/changed.jsonl
 ```
 
-Open either JSONL in Surge. Each capture has two range observations at each of the initial, sample, and restored snapshots (six records), with UTC timestamps and a session combining PID and process creation time. Outputs never overwrite an existing capture.
+Each file contains six records, two ranges per snapshot at the initial, sampled and restored states. The capture includes UTC timestamps and identifies the session by PID and process creation time. The tool refuses to overwrite an existing capture.
 
-To test approval behavior separately, use a new `--baselines` path for every command in that experiment. Capture v2 before approving it in that isolated registry: it requires review. Then approve v2 with a reason and collect again into a new file: unchanged approved ranges should have no finding. This leaves the demo registry untouched. Internal update checks may also use v1; changing the build selector on the command line does not change the interface's v2 default. The command-line tool defaults to v1, so retain the explicit `--build v2` in the demo commands above.
+To check approval behavior separately, use the same fresh `--baselines` path for every command in that experiment. Capture v2 before approval and expect a review. After approving the build with a reason, repeat the capture into a new file. Unchanged approved ranges should show **No finding**. The demo registry stays unchanged.
 
-`--scenario secondary-change` changes only the second range. `--scenario unreadable` makes the first range unavailable while the second remains readable; `--scenario unloaded` makes both unavailable. These test collection gaps. An unreadable approved observation is **Unknown**. An unreadable unapproved observation is **Review with gaps**: the missing approval takes precedence while the unavailable byte comparison remains explicit. Startup or collection failure produces an explicit failed observation; failed approval leaves the registry unchanged. Malformed baseline registries stop collection instead of silently resetting approvals.
+| Scenario | Expected observation |
+| --- | --- |
+| `secondary-change` | Only the second range changes. |
+| `unreadable` | The first range becomes unavailable while the second stays readable. |
+| `unloaded` | Neither range is available. |
 
-## What is checked
+An unreadable approved range has verdict **Unknown**. Without approval it has verdict **Review with gaps**, which preserves both the missing approval and the missing measurement. Startup or collection failure produces a failed observation. A failed approval leaves the registry unchanged. A malformed registry stops collection.
 
-Windows CNG computes SHA-256 of the DLL and the bounded code range. The approved identity includes the DLL hash, range name, relative virtual address, range size, expected bytes, and fingerprint of the complete range manifest. Both configured ranges must be readable and unchanged before the command approves them together. Old single-range approvals remain readable but do not automatically approve a new manifest. A strict x64 PE parser rejects invalid layouts, forwarded exports, overlapping or missing file-backed ranges, writable code, and ranges touched by import or relocation fixups. The fixture's two small assembly routines deliberately have no relocation-dependent operands, so changing the module load address does not require changing its expected bytes.
+## DLL identity and byte coverage
 
-The DLL exports a read-only, pointer-free `LabIntegrityManifest` declaration. Version 1 names 2–16 bounded export pairs; the collector resolves them from the owned file, not a user-supplied address. Its `surge-integrity-manifest-v1` evidence binds the architecture, module fingerprint and size, image size, ranges, executable file-backed spans and exclusions. Checked and excluded spans must partition those executable bytes exactly. Excluded bytes have no measured verdict; the denominator includes executable file padding and is not the whole process.
+Windows CNG computes SHA-256 for the DLL and the bounded code range. The approved identity includes the DLL hash and complete range manifest fingerprint. It also covers each range’s name, relative virtual address, size and expected bytes. Both configured ranges must be readable and unchanged to approve them together.
 
-Approval now also binds this complete versioned manifest. Legacy cases and approvals remain readable, but legacy approvals cannot approve versioned observations. Review and explicitly approve the newly built fixture; collection never migrates approval automatically. A changed coverage declaration requires a separate approval even when its selected bytes are unchanged.
+The DLL exports a read-only, pointer-free `LabIntegrityManifest`. Version 1 names 2–16 bounded export pairs. The collector resolves them from the included file. Its `surge-integrity-manifest-v1` evidence records the architecture, module fingerprint and size, image size, ranges, executable file-backed spans and exclusions. Selected ranges and exclusions must account for every executable file-backed byte exactly once. This denominator includes executable file padding. Excluded bytes have no measured verdict.
 
-Unsupported versions, malformed declarations, overlapping sections, writable executable sections and fixups touching checked ranges are refused. Owned fixture DLLs disable incremental linking: export jump stubs are not treated as original routine boundaries. The collector does not discover arbitrary optimized C++ functions. See the [compatibility matrix](../docs/native-compatibility.md) for what was tested.
+Surge can read legacy cases and approvals. Only an explicit approval of the current manifest authorizes versioned observations. The registry’s `baseline_sha256` identifies its canonical JSON content, so whitespace changes alone leave it unchanged.
 
-An in-memory mismatch and an unexpected page protection are separate review reasons. A missing approval is a review lead, not evidence that an update is malicious. Failure to read memory leaves comparison values unavailable. The inspector preserves raw bytes, hashes, permissions, Win32 errors, source identity, and approval provenance.
+The x64 PE parser rejects unsupported versions, invalid layouts, forwarded exports, overlapping sections, missing or overlapping file-backed ranges, writable executable sections and import or relocation fixups touching checked ranges. The two selected assembly routines use no relocation-dependent operands. A change to the load address therefore leaves their expected bytes intact.
+
+The fixture DLLs disable incremental linking to avoid export jump stubs at routine boundaries. The collector cannot infer the boundaries of arbitrary optimized C++ functions. [Compatibility limits](../docs/native-compatibility.md)
 
 ## Check the sample cases
 
-Use the [five saved cases](../demos/native/README.md) to compare the expected results with the records in the inspector. The [development guide](../docs/development.md) lists automated checks you can run from this checkout.
+Compare the [five saved cases](../demos/native/README.md) with their records in the inspector. The [development guide](../docs/development.md) lists automated checks available here.
 
-Coverage in the existing inspector reports ranges read, compared with approval, unavailable, unapproved, and changed. Versioned observations also show executable bytes in scope; Details explains exclusions and includes both manifest fingerprints. Declared scope is separate from successfully read bytes. The default manifest covers two routines totaling 15 bytes. A clean sibling range can have No finding while the snapshot has incomplete coverage; the unavailable range is Unknown when approved, or Review with gaps when unapproved.
+The inspector distinguishes a memory mismatch from unexpected page protection. It retains raw bytes and hashes alongside permissions, Win32 errors, source identity and approval history. Missing approval calls for a review. It cannot establish that an update was malicious.
 
-Imports verify coverage against every exported range and reject missing, duplicate, inconsistent, or overlapping declarations. Failed preparation of an unsupported image produces a failed capture rather than skipping a range. The manifest and records are unsigned; consistent fabrication is still outside this trust boundary.
+Coverage reports ranges read, compared with approval, unavailable, unapproved or changed. For versioned records, Details shows exclusions and both manifest fingerprints. A readable range can show **No finding** even in a snapshot where another range was unreadable.
 
-`baseline_sha256` is the SHA-256 of the registry's canonical JSON content. Whitespace changes alone do not change its identity.
+Import requires complete, consistent coverage across exported ranges. A missing, duplicate or overlapping declaration fails validation. An unsupported image produces a failed capture.
 
-## Trust boundary
+## Local evidence and operator permissions
 
-The registry and JSONL are local, unsigned evidence. Their fingerprints identify content; they do not authenticate the collector or prevent an attacker with equivalent privileges from fabricating an entire capture or editing approvals. Import validation rejects inconsistent derived verdicts, not an internally consistent forgery. Approval records are exported by fingerprint and reason; retain `baselines.json` alongside captures for review. Only one operator should modify a registry at a time. No automated enforcement, kernel driver, third-party attachment, or general-purpose memory scanner is included.
+The registry and JSONL are unsigned. Someone with equivalent privileges could edit the approvals or fabricate an internally consistent capture. Import checks detect inconsistent derived verdicts but cannot authenticate the collector. Keep `baselines.json` with captures because exports identify approvals by fingerprint and reason. Only one person should edit a registry at a time.
+
+Surge includes no automated enforcement or kernel driver. The sample cannot attach to external programs or scan arbitrary process memory.
 
 ## Continuous collection contract
 
-`surge_owned_app.exe` links the same collector library as the fixture runner. It loads only its own fixed DLL and emits a ready frame, complete sample frames, and an ending frame as UTF-8 JSON lines over an inherited pipe. Each frame declares `surge-native-stream-v1`. The ready frame fixes the build, manifest, interval and duration. Samples have increasing sequence numbers, monotonic elapsed time, UTC observation timestamps, and a cumulative transport-drop count. Process creation identity distinguishes PID reuse. The ending accounts for samples dropped after the last delivered frame.
+`surge_owned_app.exe` links the same collector library as the fixture runner and loads only its own fixed DLL. The inherited pipe carries UTF-8 JSON lines. Each frame declares `surge-native-stream-v1`.
 
-The writer has a 32-frame queue. A full queue drops a new sample and increments its counter; the next delivered sequence exposes the gap. A blocked final write is canceled after a two-second drain period. Normal stdin accepts only `stop`; EOF also stops. Collection and DLL lifecycle operations share one thread, avoiding reads of an image during unload. Wall-clock adjustment cannot reverse monotonic elapsed time. Slow collection can delay the next sample without incrementing the transport-drop count; elapsed spacing exposes that delay.
+| Frame | Fields or checks |
+| --- | --- |
+| Ready | Fix the build, manifest, interval and duration for this session. |
+| Sample | Carry increasing sequence numbers, monotonic elapsed time, UTC observation times and a cumulative transport-drop count. Process creation identity distinguishes reused PIDs. |
+| End | Account for samples dropped after the last delivered frame. |
 
-The Python reader validates frame size, manifest, process identity, ordering and coverage before retaining a sample. It freezes the baseline registry for that session. Investigation uses a copied window, keeping background collection separate from mapping, selection and case state. Snapshots retain their sequence bounds and collection state, so missing beginning, internal or final samples cannot silently pass structural validation.
+When the 32-frame queue fills, the writer drops the new sample and increments its counter. The next delivered sequence exposes the gap. If the final write blocks, the writer cancels it after a two-second drain period. Normal stdin accepts only `stop`. EOF also stops collection.
 
-A change outside the configured ranges or a change restored between samples can go undetected. The [saved cases](../demos/native/README.md) demonstrate what the collector can observe in the included fixture.
+Collection and DLL lifecycle operations share one thread to prevent reads during unload. Wall-clock changes cannot reverse monotonic elapsed time. Slow collection can delay the next sample without incrementing the transport-drop count. Check elapsed spacing for that delay.
+
+The Python reader validates frame size, manifest, process identity, ordering and coverage before retaining a sample. An investigator works on a copied window while collection continues. Sequence bounds and collection state let the reader check for missing samples at either end of a snapshot and gaps within it.

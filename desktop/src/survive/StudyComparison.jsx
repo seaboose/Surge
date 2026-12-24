@@ -232,11 +232,11 @@ export default function StudyComparison({
                 <div aria-label="Adjudicated mechanical outcomes">
                   <h3>Adjudicated mechanical outcomes</h3>
                   <p>
-                    These totals pool all independently annotated, eligible
-                    non-practice sessions across the groups above, including
-                    development and held-out phases. They assess mechanical
-                    rules, not whether input was scripted. No Review can still
-                    include Unknown intervals.
+                    These totals combine eligible sessions with independent
+                    annotations from development and held-out groups. Practice
+                    sessions are excluded. The rules assess movement and cannot
+                    identify scripted input. A session with no Review flags can
+                    still contain Unknown intervals.
                   </p>
                   <div className="survive-table-wrap">
                     <table>

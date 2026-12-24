@@ -49,17 +49,17 @@ export default function Inspector({
         <Info label="Assessment">
           {{
             Review:
-              "The measurement exceeded a rule allowance. Inspect the interval and its coverage before drawing a conclusion.",
+              "The measurement exceeded the rule limit. Check the interval and its coverage before drawing a conclusion.",
             Unknown:
-              "The rule could not assess this interval. Coverage identifies the missing or unsupported observation.",
+              "See Coverage for the missing or unsupported observation that prevented assessment.",
             "No finding":
-              "The rule found no supported exceedance in this interval. Its conclusion applies only to this measurement.",
+              "The available evidence shows no violation of this rule during the selected interval.",
             Pending:
-              "The recorder has captured this event. Final assessments become available after a complete round is validated.",
+              "The recorder saved this event. The assessment follows validation of the complete round.",
             "Recorded event":
-              "This event provides gameplay context. No movement assessment is linked to its sequence.",
+              "This game event has no linked movement assessment.",
           }[status] ||
-            "This recording has incomplete evidence. Its retained records and completion reason remain available."}
+            "The recording is incomplete. You can still inspect the saved records and see why it ended."}
         </Info>
       </div>
       {constraint ? (

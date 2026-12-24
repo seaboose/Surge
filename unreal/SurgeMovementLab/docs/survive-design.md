@@ -1,94 +1,59 @@
-# Survive - current design
+# Survive controls and movement limits in Unreal Engine 5.8.4
 
-The local UE5.8.4 prototype is playable through `Play-Survive.cmd` (practice) or
-`Play-Reference.cmd` (reference cooldowns). One character survives 60-second rounds
-in an original arena with two obstacles, two threat shapes and two mobility tools.
-Movement and usable data take priority over art.
+The automated pilot reproduced the attack patterns across nine rounds on three seeds. Differences in player movement still changed aimed coordinates and execution times. The results cover the development build only. No human response times were measured.
 
-Unreal build/UHT, two native checks and a nine-round, three-seed automated pilot
-have executed successfully. Rendered CUA clicks and separate engine-injected
-hold/focus probes support the input behavior below. These are development checks,
-not human studies or exact League movement parity.
-Evidence (separate validation kit) preserves current and historical results.
+Use `Play-Survive.cmd` for practice or `Play-Reference.cmd` for reference cooldowns. Each 60-second round has one player and two obstacles. The Unreal build, Unreal Header Tool and two native checks passed. The separate validation kit retains both current and historical results.
 
 ## Controls
 
 | Input | Behavior |
 | --- | --- |
 | RMB press | Immediately replace the walking destination |
-| RMB hold | Target 10Hz steering; release continues the last destination |
+| RMB hold | Target 10 Hz steering. Release to continue toward the last destination. |
 | S | Stop walking and clear held input |
-| Q | Directional dash; clear path and held input |
-| E | Instant blink to a valid landing; clear path and held input |
+| Q | Dash in the selected direction and clear path and held input |
+| E | Blink to a valid landing and clear path and held input |
 | R | End as restart and create a new round/capture |
 
-Left/middle clicks do not move. Application deactivation clears the held latch;
-reactivation does not restore it. S/Q/E require a fresh RMB press to resume
+Left/middle clicks do not move. Losing application focus clears held input. Returning to the game leaves it cleared. S/Q/E require a fresh RMB press to resume
 steering. Destination movement can continue toward a previously accepted goal
 when no new steering arrives. The server controls movement and ability grants.
 
-Engine-injected hold commands were observed at frame-quantized 0.1000-0.1167s
-intervals. S during motion and Q clearing the latch were checked. The final focus
-probe adds the application/Slate activation signal because viewport focus alone
-stayed true. Physical mouse holding and all input edge cases remain unverified.
+The rendered test used automated clicks. In a separate engine test, held commands arrived 100.0–116.7 ms apart at frame boundaries. I checked S during movement and confirmed Q cleared the held input. Viewport focus stayed true when the application lost focus, so the final check also used the application’s Slate activation signal. I haven’t tested holding a physical mouse button or covered every input transition.
 
-## Mechanics
+## Movement and attack parameters
 
 | Mechanic | Current profile |
 | --- | --- |
 | Walk | 335 units/s, constant response |
 | Radii | 41 path / 65 hit / 50 visual |
-| Dash | Requested 200-425 range at 1350 units/s; obstacles stop travel |
-| Blink | Up to 400 range, instant; invalid landings rejected |
-| Lux Q-inspired line | 1200 speed, 70 radius, 1300 range, candidate 0.25s warning |
-| Xerath W-inspired circle | 250 radius, candidate 0.75s warning |
-| Cooldowns | Practice Q 4s / E 12s; reference Q 16s / E 300s |
+| Dash | Request 200–425 units at 1,350 units/s. Obstacles stop travel. |
+| Blink | Instant travel up to 400 units. Invalid landings are rejected. |
+| Lux Q-inspired line | 1,200 units/s, 70 radius, 1,300 range, provisional 0.25 s warning |
+| Xerath W-inspired circle | 250 radius, provisional 0.75 s warning |
+| Cooldowns | Practice Q 4 s / E 12 s. Reference Q 16 s / E 300 s. |
 
-The local coordinate scale is chosen, not a Riot physical-unit definition. Hit
-radius, blink range and some cast/terrain semantics remain provisional.
-Calibration (separate validation kit) preserves versions, conflicts and official
-video observations. No complete kit, haste or cooldown refund is reproduced.
-Observed Survive speeds and timing agree with this profile; that is not a direct
-measurement of League. Exact 16-second readiness and a 300-second blink regrant
-were not exercised by the 60-second reference check.
+These units describe the local simulation. Hit radius, blink range and some terrain and casting rules remain provisional. The separate validation kit documents conflicts between data sources and observations from official video. The game omits haste and cooldown refunds and does not reproduce a complete champion kit.
 
-## Attack variation and data
+The observed speeds and timing matched the local profile. I didn’t check exact readiness at 16 seconds. A 60-second reference round cannot exercise a second blink after a 300-second cooldown.
 
-Use 70% lines / 30% circles and independently 50% aimed / 50% random targets.
-Aimed shots freeze the player's position at warning; random coordinates do not
-track movement. Separate seeded streams preserve unrelated choices. Default seed
-1337, 0.8s spawn spacing, eight origins and a 32-threat cap keep scope bounded.
+## How seeded attacks affect the comparison
 
-The three-seed pilot reproduces shape/aim patterns, projectile emitters and
-recorded random targets. Aimed coordinates and execution times still differ with
-movement/ticks. Random misses are not automatically dodges. Centered circles may
-need mobility: 315 units of escape exceed the ideal 251.25-unit walking budget.
+Attack shape and targeting use separate seeded streams. Shape selection favors lines over circles (70% to 30%). Aimed and random targets are equally likely. Aimed shots use the player’s position when the warning appears. Random targets stay fixed. Defaults use seed 1337, eight origins, 0.8 s spawn spacing and a maximum of 32 threats.
 
-V3 JSONL records 30Hz-target samples, command/ability/threat lifecycles, separate
-simulation/monotonic clocks, geometry and available clearance. Limits are 60
-simulation seconds, 10000 rows and 4MiB with terminal reserve. Partial runs,
-restarts, cancellations and unsupported intervals remain visible.
+The pilot reproduced projectile emitters and random target coordinates. Some random shots miss even a stationary player. Conversely, a centered circle requires 315 units of movement to clear, more than the ideal walking budget of 251.25 units.
 
-Analysis selects a reviewed profile; raw data cannot select limits. Separate
-constraints cover walking, mobility range/cooldowns and supported dash maxima.
-Descriptive summaries retain exposure, overlap, cadence, clearance and accepted
-action timing without calling it human reaction time. Summary v2 (separate validation kit)
-keeps nominal walking opportunity budgets separate from observed delays and
-detector limits. Offline replay uses recorded
-paths and gaps. Hashes bind local bytes; they do not authenticate them.
+## What the recording preserves
 
-## Next small steps
+The [v3 contract](telemetry-v3.md) defines a target sample rate of 30 Hz and separate simulation and monotonic clocks. JSONL events preserve command, ability and threat histories along with the geometry and available clearance. Each run has a 60-second simulation limit, 10,000 rows and 4 MiB with space reserved for the terminal record. The logs identify partial runs and restarts as well as cancellations.
 
-1. Collect separately labeled physical-player trials; keep engine-injected keys
-   and CUA window operation distinct. Exercise fresh-press recovery, invalid
-   landings and remaining input edge cases without expanding the game roster.
-2. Freeze the new analysis version, build/profile/policy and camera/viewport
-   before untouched held-out seeds. The completed pilot remains development data.
-3. Measure synchronized visible cues, input receipt and capture overhead before
-   making reaction-time or League-timing comparisons.
-4. Report exposed opportunities and Unknown/rejected coverage by shape, targeting
-   and movement mode. Keep failed attempts and all supported denominators.
+Analysis uses a reviewed profile. Incoming records cannot choose the limits. Unsupported intervals remain Unknown. The report checks walking and mobility limits, including cooldowns and dash maxima. Descriptive statistics cover exposure, overlap, cadence, clearance and accepted-action timing. Summary v2 in the validation kit distinguishes nominal walking budgets from observed delays and detector limits. Replay uses recorded paths and gaps. Hashes identify local bytes without authenticating them.
 
-No inventory, accounts, multiplayer, leaderboard or elaborate art is needed.
-Collection protocol (separate validation kit) and [v3 contract](telemetry-v3.md)
-describe current behavior. Earlier design revisions remain available in Git history.
+## Checks still needed before a human timing study
+
+1. Label physical input separately from automated window clicks and engine-injected keys. Test fresh-press recovery and invalid landings.
+2. Freeze the analysis version, build, profile, policy, camera and viewport before using held-out seeds. Keep the pilot in development data.
+3. Synchronize visible cues with input receipt and measure capture overhead before comparing reaction times.
+4. Report exposure and Unknown or rejected coverage by shape, targeting and movement mode. Keep failed attempts and all supported denominators.
+
+The collection protocol is in the separate validation kit. Earlier design revisions remain in Git history.

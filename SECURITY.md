@@ -1,20 +1,32 @@
-# Security
+# Security boundaries for imported records and native collection
 
-I built Surge for self-directed study with locally recorded evidence. Treat imported files, field names, values, cases, and labels as untrusted input.
+Surge runs the Python worker with the current user’s permissions. Treat imported records and every field they contain as untrusted, including case data and labels. The worker’s isolated Python mode does not restrict operating-system access.
 
-- The Electron renderer is sandboxed, context-isolated, and has no Node access.
-- Navigation, new windows, network requests, and browser permissions are blocked.
-- Native dialogs supply file paths. Renderer requests cannot provide arbitrary paths or shell commands.
-- Requests are bounded. Investigation requests are tied to a workspace revision; independent capture commands have a separate fixed allowlist. The worker starts without a shell and runs Python in isolated mode.
-- Parsing has byte, row, field, nesting, and rule limits. Failed imports preserve the existing workspace.
-- Case and evaluation fingerprints detect changes; they do not authenticate the author.
-- The Python worker runs as the current user. Surge is not a hardened file-analysis sandbox.
-- Owned-app collection launches only `native/build/surge_owned_app.exe` with a fixed build choice. It accepts no target PID, executable path, DLL path, or test-control flag from the renderer. Its normal control pipe accepts only Stop. Evaluation-only mutation commands require a separate command-line flag and operate solely on our own never-executed probe bytes.
-- The native writer queue holds at most 32 frames, frames are limited to 32 KiB, and the worker retains at most 500 full samples within an 8 MiB encoded budget including metadata reserves. Sequence gaps and retention omissions remain visible. Collection stops after ten minutes; worker shutdown closes the child's control pipe. A stalled reader cannot create an unbounded backlog.
-- Baselines are loaded once per session and are never approved by collection. Local approval files and observations are unsigned. Neither a hash nor a local pipe authenticates a client that an equally privileged attacker controls.
+## Desktop permissions and file handling
 
-Do not publish private evidence or raw test profiles. Saved cases include the original records. The repository excludes local datasets, environments, test profiles, and generated outputs by default.
+Electron isolates the renderer context and runs it in a sandbox without Node access. It blocks navigation and new windows as well as network requests and browser permissions. Native dialogs supply file paths. The renderer cannot provide arbitrary paths or shell commands.
+
+The desktop starts the worker without a shell. All requests have size limits. Investigation commands require the current workspace revision, while capture commands use a separate fixed allowlist. The parser limits bytes, rows, fields, nesting and rules. Failed imports leave the existing workspace intact.
+
+## Collection limits for the included sample
+
+The desktop launches only `native/build/surge_owned_app.exe` with a fixed build choice. The renderer cannot supply a target PID, executable or DLL path, or test-control flag. The normal control pipe accepts only Stop. Evaluation-only commands require a separate command-line flag and can change only the sample’s never-executed probe bytes.
+
+| Resource | Limit |
+| --- | --- |
+| Native writer queue | 32 frames |
+| Encoded frame | 32 KiB |
+| Retained samples | Up to 500 full samples within 8 MiB encoded, including metadata reserves |
+| Collection time | Ten minutes, with the child’s control pipe closed on worker shutdown |
+
+A stalled reader cannot cause an unbounded backlog. Sequence gaps and retention omissions remain visible. Collection loads approved baselines once per session and cannot approve new ones.
+
+Case and evaluation fingerprints detect changed content but cannot authenticate the author. Local approvals and observations are unsigned. An attacker with the same privileges as the client can undermine both hashes and local pipe data.
+
+## Report a vulnerability privately
+
+Use the repository’s private reporting option when available. Otherwise open an issue naming the affected component. Omit credentials and private evidence, including test profiles. Keep exploit details out of public issues. This project has no guaranteed response time.
+
+Saved cases include original records. The repository excludes local datasets and environments by default, along with test profiles and generated outputs. Keep those exclusions in place.
 
 The [focused checks](checks) ship with the source. The [historical validation kit](docs/development.md) is separate. Dependency changes require a lockfile update and validation against the matching kit. Never disable Electron isolation to work around a failing check.
-
-If you find a vulnerability, contact the maintainer through the repository's private reporting option when available. Otherwise, open an issue describing the affected component without credentials, private records, or exploit details. This is a development project with no guaranteed response time.

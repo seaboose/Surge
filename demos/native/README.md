@@ -1,4 +1,4 @@
-# Native evidence demo
+# Replay five Windows DLL cases without live collection
 
 These five cases replay controlled observations from Surge's own Windows app. No compiler, running collector, network access or local approval file is needed to replay them.
 
@@ -9,18 +9,22 @@ After desktop setup, open **Case library** and choose how to read a file from th
 
 Each case has four records from two samples of two ranges. Clear **Findings only** to see all four. Select record 3 to inspect the controlled observation and see which bytes it covers.
 
-- **approved-update.case.json:** four No finding records. The reviewed v2 build matches its explicit approval.
-- **unapproved-update.case.json:** four Review records. The same legitimate v2 build has no approval in this case; review is not a claim of malicious behavior.
-- **changed-code.case.json:** one Review and three No finding records. The second sample's first range differs from its approved bytes.
-- **unreadable.case.json:** one Unknown and three No finding records. The second sample reads one of two ranges; unreadable memory is not clean evidence.
-- **outside-coverage.case.json:** four No finding records despite an externally controlled change outside the two ranges. This demonstrates a known blind spot, not a detection success.
+| File | Result across four records | Reason |
+| --- | --- | --- |
+| `approved-update.case.json` | 4 No finding | The reviewed v2 build matches its approval. |
+| `unapproved-update.case.json` | 4 Review | The same legitimate v2 build lacks approval. |
+| `changed-code.case.json` | 1 Review, 3 No finding | In the second sample, the first range differs from the approved bytes. |
+| `unreadable.case.json` | 1 Unknown, 3 No finding | Only one range was readable in the second sample. |
+| `outside-coverage.case.json` | 4 No finding | A controlled change outside both ranges went undetected. |
 
-`expected.json` supplies separately declared per-record outcomes, coverage and file fingerprints. Expected outcomes and controller actions are never fields used by the detector. The scenarios are correctness demonstrations, not an independent population or real-cheat accuracy benchmark.
+`expected.json` supplies separately declared per-record outcomes, coverage and file fingerprints. Expected outcomes and controller actions are never fields used by the detector. The scenarios check expected behavior on the included fixture. They cannot estimate detection accuracy in ordinary play.
 
-## Publication changes
+## Changes to captures before publication
 
-The cases derive from real captures. Paths become fixed DLL filenames; PID, process creation identity, load address, session names, dates, sample positions and timing are normalized. The two selected samples become a self-contained four-record window. Collection timing is zeroed and cannot be used for performance claims. Code bytes, module fingerprints, permissions and approval comparisons are preserved. Case and source fingerprints are recomputed after normalization. Local baselines are neither included nor modified. Each manifest entry retains a fingerprint of its original selected capture for provenance; a fingerprint is not authentication.
+I kept the code bytes, module fingerprints, permissions and approval comparisons from each capture. Paths became fixed DLL filenames. I normalized process IDs, process creation identity, load addresses, session names, dates and sample positions. Each pair of samples forms a four-record window. Timing was set to zero, so these files cannot support performance claims.
+
+Case and source fingerprints were recomputed after normalization. Each manifest entry also retains a fingerprint of the original selected capture. A fingerprint alone cannot authenticate its source. Local baselines remain private and unchanged.
 
 ## Live collection in the 0.4.6 candidate
 
-[Build the native targets](../../native/README.md#build-and-check-the-public-source) and [review and approve the exact v2 sample](../../native/README.md#approve-and-collect), then choose **Native lab → Start collection → Inspect snapshot**. **Stop collection** opens the final snapshot without another inspection step. Replay and live collection use the same Python decision logic, but opening a case does not start a collector or require a local approval. Coverage remains two ranges totaling 15 bytes; changes wholly between samples can also be missed.
+[Build the native targets](../../native/README.md#build-and-check-the-public-source) and [review and approve the exact v2 sample](../../native/README.md#approve-and-collect), then choose **Native lab → Start collection → Inspect snapshot**. **Stop collection** opens the final snapshot without another inspection step. Replay and live collection use the same Python decision logic, but opening a case does not start a collector or require a local approval. The collector covers two ranges totaling 15 bytes and can miss changes that occur entirely between samples.
