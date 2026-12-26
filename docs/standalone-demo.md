@@ -6,7 +6,7 @@ You can [run the candidate from source](https://github.com/seaboose/Surge/blob/m
 
 ## Follow a timeline marker into a report
 
-1. Choose **Review example**. The simulated recording opens at the hit. Compare Fire #24 with Hit #25 in **Threat history**.
+1. Choose **Review example** to open the simulated recording at the hit. In **Threat history**, compare Fire #24 with Hit #25.
 2. To collect your own round, enter an alias in **Play & record**, choose a practice profile, and select **Play and record trial**.
 3. In **Review**, select a timeline marker. The replay and evidence panel show that moment.
 4. Select **Add selection to investigation**. Create or choose an investigation, cite the evidence, and save your notes.
