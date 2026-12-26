@@ -6,9 +6,9 @@ As of December 25, the Windows download is 0.4.5. The desktop source here is the
 
 ### Separating recording from replay
 
-I used to give Codex a feature and review the result in the app. Then a late recording update moved my cursor back to second 2 after I’d jumped to second 7. Splitting recording from replay helped, but the useful question was which component had permission to move that cursor. I now test the replies in the wrong order and check that the newer choice wins.
+A late recording update moved the replay cursor back to second 2 after I’d jumped to second 7. With recording and playback separate, the regression test delivers the old reply last and checks that the cursor stays at second 7.
 
-I apply the same readability limits to all six local views and their dependencies, including 500 formatted lines per file and 35 statements per function. When Codex interrupted a test writer in a disposable copy, earlier verified rounds stayed available. My [portfolio notes](https://seaboose.me/surge.html#ai-code-review) explain how these cases changed my reviews.
+I apply the same readability limits to all six local views and their dependencies, including 500 formatted lines per file and 35 statements per function. When Codex interrupted a test writer in a disposable copy, earlier verified rounds stayed available.
 
 ### Windows focus and recording times in 0.4.36-local.1
 

@@ -4,7 +4,7 @@ To verify a report, start with the source event behind a citation. The [review e
 
 - [Survival 9.3.4 study corrections and the missed hook](survive-research/README.md)
 - [Comparing my test DLL in Surge and Ghidra](native-comparison.md)
-- [Development log and Codex assistance](development-log.md)
+- [Development log](development-log.md)
 - [Build and run](development.md)
 - [Source guide](code-map.md)
 - [Architecture](architecture.md)

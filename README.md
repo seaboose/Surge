@@ -36,4 +36,4 @@ The player kept the point in all 20 trials where I delayed Insight’s file matc
 
 [How I set up the test](docs/insight-score-study.md) · [Check the measurements](https://github.com/seaboose/Insight/blob/main/cases/surge-detection/README.md#recheck-the-numbers)
 
-[Architecture](docs/architecture.md) · [Build and test](docs/development.md) · [Design decisions and AI use](docs/development-log.md) · [Security](SECURITY.md) · [License](LICENSE)
+[Architecture](docs/architecture.md) · [Build and test](docs/development.md) · [Development log](docs/development-log.md) · [Security](SECURITY.md) · [License](LICENSE)
