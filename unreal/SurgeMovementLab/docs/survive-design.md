@@ -1,8 +1,8 @@
 # Survive controls and movement limits in Unreal Engine 5.8.4
 
-The automated pilot reproduced the attack patterns across nine rounds on three seeds. Differences in player movement still changed aimed coordinates and execution times. The results cover the development build only. No human response times were measured.
+In the development build, the automated pilot reproduced the attack patterns across nine rounds on three seeds, but player movement still changed aim coordinates and execution times. The test did not measure human response times.
 
-Use `Play-Survive.cmd` for practice or `Play-Reference.cmd` for reference cooldowns. Each 60-second round has one player and two obstacles. The Unreal build, Unreal Header Tool and two native checks passed. The separate validation kit retains both current and historical results.
+Each 60-second round has one player and two obstacles. Use `Play-Survive.cmd` to practice or `Play-Reference.cmd` if you want the reference cooldowns. The separate validation kit retains current and historical results for the Unreal build, Unreal Header Tool and two native checks.
 
 ## Controls
 
@@ -15,9 +15,7 @@ Use `Play-Survive.cmd` for practice or `Play-Reference.cmd` for reference cooldo
 | E | Blink to a valid landing and clear path and held input |
 | R | End as restart and create a new round/capture |
 
-Left/middle clicks do not move. Losing application focus clears held input. Returning to the game leaves it cleared. S/Q/E require a fresh RMB press to resume
-steering. Destination movement can continue toward a previously accepted goal
-when no new steering arrives. The server controls movement and ability grants.
+Left and middle clicks do not move the player. When the application loses focus, it clears held input and leaves it cleared on return. After S, Q or E, press RMB again to resume steering. Without new steering, movement can continue toward a previously accepted goal. The server controls movement and ability grants.
 
 The rendered test used automated clicks. In a separate engine test, held commands arrived 100.0–116.7 ms apart at frame boundaries. I checked S during movement and confirmed Q cleared the held input. Viewport focus stayed true when the application lost focus, so the final check also used the application’s Slate activation signal. I haven’t tested holding a physical mouse button or covered every input transition.
 
@@ -47,7 +45,9 @@ The pilot reproduced projectile emitters and random target coordinates. Some ran
 
 The [v3 contract](telemetry-v3.md) defines a target sample rate of 30 Hz and separate simulation and monotonic clocks. JSONL events preserve command, ability and threat histories along with the geometry and available clearance. Each run has a 60-second simulation limit, 10,000 rows and 4 MiB with space reserved for the terminal record. The logs identify partial runs and restarts as well as cancellations.
 
-Analysis uses a reviewed profile. Incoming records cannot choose the limits. Unsupported intervals remain Unknown. The report checks walking and mobility limits, including cooldowns and dash maxima. Descriptive statistics cover exposure, overlap, cadence, clearance and accepted-action timing. Summary v2 in the validation kit distinguishes nominal walking budgets from observed delays and detector limits. Replay uses recorded paths and gaps. Hashes identify local bytes without authenticating them.
+The report checks walking and mobility limits, including cooldowns and dash maxima. A reviewed profile fixes those limits, so incoming records cannot change them. Unsupported intervals remain Unknown.
+
+Descriptive statistics cover exposure, overlap, cadence, clearance and accepted-action timing. Summary v2 in the validation kit distinguishes nominal walking budgets from observed delays and detector limits. Replay uses recorded paths and gaps. Hashes identify local bytes without authenticating them.
 
 ## Checks still needed before a human timing study
 

@@ -18,10 +18,7 @@ Follow the [recording walkthrough](../../docs/standalone-demo.md) to export a re
 | R | Start a fresh round |
 | F10 | Stop recording while gameplay continues |
 
-Practice and reference profiles have different ability cooldowns. Human, legal
-Scripted, Mixed, and controlled-speed trials are separate conditions. Selecting
-Human records the selected mode. A legal script can satisfy every movement rule. [Study collection](../../docs/survive-study.md) explains labels,
-comparison groups and incomplete coverage.
+Practice and reference profiles use different ability cooldowns. [Study collection](../../docs/survive-study.md) explains how labels, comparison groups and incomplete coverage apply to four separate conditions (Human, legal Scripted, Mixed and controlled speed). Selecting Human records the chosen mode. A legal script can satisfy every movement rule.
 
 ## Build from source
 
@@ -41,8 +38,8 @@ building the cooked game and combined application.
 
 ## What a movement finding can establish
 
-Development captures go to `Saved/Telemetry`. Standalone recordings go to the application’s user-data directory. The v3 adapter applies reviewed profile values to the recorded observations. Unsupported intervals remain Unknown. Labels and trial conditions stay outside detection, as do the action journals.
+Development builds save captures in `Saved/Telemetry`, while standalone builds save recordings in the application’s user-data directory. The v3 adapter applies reviewed profile values to recorded observations and leaves unsupported intervals Unknown. Detection excludes labels, trial conditions and action journals.
 
 The profiles draw on cited static data and reference clips. Some values are provisional. These tests cannot establish exact agreement with League of Legends or estimate how often a player would be misclassified. Local hashes identify file contents without authenticating their origin. Surge’s separate native sample covers 15 bytes in a DLL.
 
-Read the [design and input checks](docs/survive-design.md) and [v3 telemetry contract](docs/telemetry-v3.md). The separate validation kit contains tests, calibration notebooks and historical reports. See [third-party attribution](third_party/README.md) for source credits. The game ships without the reference clips.
+Read the [design and input checks](docs/survive-design.md) and [v3 telemetry contract](docs/telemetry-v3.md). If you need tests, calibration notebooks or historical reports, use the separate validation kit. The game ships without the reference clips. See the [third-party attribution](third_party/README.md) for source credits.

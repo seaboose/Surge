@@ -1,6 +1,6 @@
 # Surge development log
 
-As of December 25, the Windows download is 0.4.5. The desktop source here is the 0.4.6 candidate. The newer recording panel runs in my local build, and [Survival 9.3.4](../survival/9.3.4/) has its own launcher. I kept the game mechanics fixed for the December 20 controller comparison.
+On December 25, the Windows download was 0.4.5 and the desktop source was the 0.4.6 candidate. Only my local build had the newer recording panel. For the December 20 controller comparison, I kept the game mechanics fixed in [Survival 9.3.4](../survival/9.3.4/), which has its own launcher.
 
 ## December 25, 2026 — A late reply moved the replay cursor
 
@@ -14,7 +14,7 @@ I apply the same readability limits to all six local views and their dependencie
 
 The test driver trusted Surge’s focus flag even when another application was in front. Codex changed it to check the actual window owner before starting a recording. Survival then came to the front on both attempts.
 
-The first timing check failed because two different images shared a timestamp near shutdown. For the second round I asked Windows to space capture updates at least 8 ms apart instead of 1 ms, keeping every update I received. The longest wait across 21 scheduled observations was 3.662 ms against a 25 ms limit. Those observations covered two seconds of one round. Physical display latency remains unknown.
+Two different images shared a timestamp near shutdown, so the first timing check failed. For the second round I raised the minimum capture interval in Windows from 1 ms to 8 ms and kept every update I received. Over two seconds of that round, the longest wait across 21 scheduled observations was 3.662 ms against a 25 ms limit. Physical display latency remains unknown.
 
 ## December 24, 2026 — Separating the local recorder from the public builds
 
@@ -38,11 +38,11 @@ I’d disabled tests for packaging, which hid the default CMake build’s depend
 
 ### Checking whether an import started a program
 
-The worker rejected a harmless executable and a copy with a JSONL extension while keeping a valid recording open. Neither produced a launch event or left a marker. Starting the program deliberately produced both signals. Codex ran the [worker check](../checks/check_file_inspection.py) on Windows x64. I still need to try the packaged file picker.
+In the [Windows x64 check](../checks/check_file_inspection.py) that Codex ran, the worker kept a valid recording open while it rejected a harmless executable and a copy with a JSONL extension. Neither file triggered a launch event or left a marker, but a deliberate launch produced both signals. I still need to try the packaged file picker.
 
 ### Reproducing the public example
 
-The instructions assumed readers already had my local comparison file, so I removed that dependency from the walkthrough. The [Evidence review run](https://github.com/seaboose/Surge/actions/runs/49742129573) passed the Node, Python and source release checks on `7f79bff`. The [fair-play check](insight-score-study.md#planned-check-for-fair-play) remains open.
+The walkthrough assumed readers already had my local comparison file, so I removed that dependency. The [fair-play check](insight-score-study.md#planned-check-for-fair-play) remains open. [Build and test results for `7f79bff`](https://github.com/seaboose/Surge/actions/runs/49742129573)
 
 ## December 15, 2026 — Keeping a citation attached to the right event in 0.4.6
 
@@ -68,7 +68,7 @@ The [report tests](../checks/test_report.py) reject a missing citation. A review
 
 ### An older reader would have skipped ten trials
 
-Two builds shared one profile. The older reader could open individual recordings but couldn’t interpret ten newer trials, and silently dropping them would have changed the study. I preserved the original profile and checked the two compatible recordings on copies. The Windows package leaves migration to the user.
+When two builds shared a profile, the older reader could open individual recordings but couldn’t interpret ten newer trials. Silently dropping them would have changed the study, so I preserved the original profile and checked the two compatible recordings on copies. The Windows package leaves migration to the user.
 
 ### Checking Codex’s assumptions against separate evidence
 

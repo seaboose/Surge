@@ -16,10 +16,12 @@ python -I -B -S play.py --engine $engine --demo
 
 The example sends fixed actions on Easy with seed 1337, then closes after one round. A local Python process checks the four-second dash cooldown on loopback. Timing can vary with machine load.
 
-For manual play, run `python -I -B -S play.py --engine $engine --level easy` and click **Start round**. The levels are `easy`, `medium`, `hard` and `inhumane`. Right-click to move or attack. Press A then left-click for attack-move. S stops. Q, W, E and R trigger Bolt, Shield, Dash and Root.
+For manual play, run `python -I -B -S play.py --engine $engine --level easy` and click **Start round**. The level options are `easy`, `medium`, `hard` and `inhumane`.
+
+Right-click to move or attack, or press A and then left-click for attack-move. Press S to stop. Q, W, E and R trigger Bolt, Shield, Dash and Root respectively.
 
 ## Check for missing recording data
 
 The launcher reports an incomplete capture and leaves the partial files under `Saved/Rounds/`. That folder holds events and images alongside local logs and any cursor samples taken while the game had focus. Keep it private because logs may contain system paths. The example uses a fixed script without an AI controller.
 
-The [four profiles](profiles/) document the settings compiled into the project. Changing JSON alone does not tune the game. This source snapshot is separate from the desktop release. Unreal Engine is supplied separately under its own license.
+The [four profiles](profiles/) document compiled settings, so editing JSON alone leaves gameplay unchanged. This source snapshot is separate from the desktop release. Obtain Unreal Engine separately under its own license.

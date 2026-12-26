@@ -2,7 +2,7 @@
 
 Surge withheld the point in all 20 trials where Insight reported a match in time. When I deliberately delayed the same result, the player kept the point in all 20 trials. A false match delivered on time could also cost a player a point.
 
-I ran 100 trials on December 7, 2026, using an earlier development build of my Unreal Engine game, Surge Movement Lab. The [Windows desktop download](../README.md) is a separate build. Insight checks files for known patterns without running them.
+On December 7, 2026, I ran 100 trials in an earlier development build of my Unreal Engine game, Surge Movement Lab. The [Windows desktop download](../README.md) is a separate build. Insight checks files for known patterns without running them.
 
 ## Direct file handoff in Unreal Engine 5.8.4
 
@@ -43,13 +43,20 @@ The file became visible between the start and end of the rename operation. When 
 
 The slowest ordinary match occurred in the normal round. The upper bound from file visibility to decision was 102.84 ms there and 78.49 ms in the busy round.
 
-Each round contained 432 gameplay records, including threat warnings and a hit. I repeated the same three nonempty files on one Windows PC with graphics off. Estimating how often a fair player could lose a point would require more clean files. I’d also need observations during regular play to measure how much time the game has to prevent a disruption.
+Both scripted rounds used the same three nonempty files on one Windows PC with graphics off. I’d need more clean files to estimate how often a fair player could lose a point, and regular play to measure the time available to prevent a disruption.
 
 ## Planned check for fair play
 
-I haven’t measured the cost of false alarms in ordinary play. I plan to leave scoring changes disabled and compare points earned with the decisions the rule would have made. I’ll play five fixed seeds twice each, alternating which load condition goes first. I’ll use my own inputs and leave challenge files out.
+To measure false alarms, I’ll play each of five fixed seeds twice without challenge files and alternate which load runs first. With scoring changes disabled, I can compare the points I earn with those the rule would have withheld.
 
 For each build and seed I’ll count points wrongly withheld out of all eligible points. I’ll list late decisions and missing observations separately, then review disagreements against their source events. Ten runs by one player can expose a failure but can’t estimate a population error rate.
+
+<details>
+<summary>Gameplay records for the two scripted rounds</summary>
+
+Each round contained 432 gameplay records, including threat warnings and a hit.
+
+</details>
 
 ## Recheck the numbers
 

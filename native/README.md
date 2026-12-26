@@ -89,7 +89,7 @@ An unreadable approved range has verdict **Unknown**. Without approval it has ve
 
 ## DLL identity and byte coverage
 
-Windows CNG computes SHA-256 for the DLL and the bounded code range. The approved identity includes the DLL hash and complete range manifest fingerprint. It also covers each range’s name, relative virtual address, size and expected bytes. Both configured ranges must be readable and unchanged to approve them together.
+Windows CNG computes SHA-256 for the DLL and the bounded code range. The approved identity includes the DLL hash, the complete range manifest fingerprint and each range’s name, relative virtual address, size and expected bytes. Surge can approve both configured ranges together only if both are readable and unchanged.
 
 The DLL exports a read-only, pointer-free `LabIntegrityManifest`. Version 1 names 2–16 bounded export pairs. The collector resolves them from the included file. Its `surge-integrity-manifest-v1` evidence records the architecture, module fingerprint and size, image size, ranges, executable file-backed spans and exclusions. Selected ranges and exclusions must account for every executable file-backed byte exactly once. This denominator includes executable file padding. Excluded bytes have no measured verdict.
 

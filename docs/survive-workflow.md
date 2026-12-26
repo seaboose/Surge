@@ -14,9 +14,11 @@ Open `Surge.exe` in the standalone product or `Start-Surge.cmd` in development. 
 4. Use **Inspect live recording** to open Review. **Pause view** freezes inspection while recording continues. F10 or the HUD’s **Stop recording** ends only the recording. The game keeps running and the partial recording remains Unknown.
 5. Choose **Review this session** when capture ends. Completion leaves a paused view or a different saved session in place.
 
-The recording strip shows both clocks and the number of records received. Check receipt freshness to distinguish a game writing telemetry from Surge receiving it. A missing or stale heartbeat leaves status unavailable. Expand diagnostics to investigate a gap.
+The recording strip shows both clocks and the number of records received. Check the last receipt time to see whether Surge is still receiving the records the game writes. If a heartbeat is missing or stale, the status is unavailable. Expand diagnostics to investigate a gap.
 
-**Recordings** lets you open or rename a saved round and record an existing or upcoming game source. The default name uses the session type and local date and time. **Open example** loads the simulated recording. Loading any recording enables Review and Explain. Export also requires a report.
+Use **Recordings** to open or rename a saved round or to record an existing or upcoming game source. The default name combines the session type with the local date and time. Choose **Open example** for the simulated recording.
+
+Loading any recording enables Review and Explain, but Export also requires a report.
 
 ## Attach a moment in Review and cite it in Explain
 
@@ -34,7 +36,7 @@ Drafts and incomplete investigations can be exported with warnings. Save edits a
 
 ## Change the layout without losing your selection
 
-Drag the divider between replay and evidence, or focus it and use the left and right arrow keys. Home and End select the limits. **Reset review layout** restores the default split. Narrow windows stack the panes. Resizing preserves the selected moment.
+Drag the divider between replay and evidence, or focus it and use the left and right arrow keys. Home and End select the limits, while **Reset review layout** restores the default split. In a narrow window the panes stack, but your selected moment stays the same when you resize.
 
 The inspector shows the assessment and observed values alongside the allowance, coverage, event and time. Expand field help, identifiers, source details or raw JSON individually.
 

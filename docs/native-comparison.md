@@ -14,7 +14,7 @@ I used [Surge's own collector](../checks/ghidra/observe_lab.py) to take five con
 | LabCodeSecondary | 8217 | 6 | 5 of 5 |
 | LabCodeTertiary | 12319 | 9 | No observations |
 
-The ten agreements come from measuring the same 15 bytes five times. The [assembly](../native/lab_code_v2.asm) defines the extra nine-byte range that the runtime sample omitted. I left its runtime result unknown.
+Measuring the same 15 bytes five times accounts for the ten agreements. The [assembly](../native/lab_code_v2.asm) defines an extra nine-byte range, but I left its runtime result unknown because the sample omitted it.
 
 Both tools use the same fixture and labels. Agreement at these sample times leaves the rest of the file and the intervals between samples unchecked. I didn’t test decompilation or estimate detection accuracy.
 

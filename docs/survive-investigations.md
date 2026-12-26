@@ -52,4 +52,4 @@ The self-contained HTML includes the author’s text and linked evidence, measur
 
 Surge flushes a complete staged revision before publishing it with an exclusive operation. It rejects filesystems that cannot prevent overwrites. Interrupted attempts remain visible when listing or opening reports. If you reach a limit, earlier data stays intact. Start a separate investigation when needed.
 
-Report editing uses local storage separate from the recorder and legacy cases. It requires no game rebuild, remote service, AI credentials or extra installation. Authors write their own conclusions and exchange exported files. The editor does not support simultaneous online collaboration.
+The report editor stores its work locally, separate from the recorder and legacy cases. Authors write their own conclusions and exchange exported files because the editor does not support simultaneous online collaboration. Editing requires no game rebuild, remote service, AI credentials or extra installation.

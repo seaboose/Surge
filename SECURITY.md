@@ -10,7 +10,7 @@ The desktop starts the worker without a shell. All requests have size limits. In
 
 ## Collection limits for the included sample
 
-The desktop launches only `native/build/surge_owned_app.exe` with a fixed build choice. The renderer cannot supply a target PID, executable or DLL path, or test-control flag. The normal control pipe accepts only Stop. Evaluation-only commands require a separate command-line flag and can change only the sample’s never-executed probe bytes.
+For native collection, the desktop launches only `native/build/surge_owned_app.exe` with a fixed build choice. The renderer cannot supply a target PID, executable or DLL path, or test-control flag. During normal collection, the control pipe accepts only Stop. Evaluation-only commands require a separate command-line flag and can change only the sample’s never-executed probe bytes.
 
 | Resource | Limit |
 | --- | --- |
@@ -25,8 +25,8 @@ Case and evaluation fingerprints detect changed content but cannot authenticate 
 
 ## Report a vulnerability privately
 
-Use the repository’s private reporting option when available. Otherwise open an issue naming the affected component. Omit credentials and private evidence, including test profiles. Keep exploit details out of public issues. This project has no guaranteed response time.
+Use the repository’s private reporting option when available. If you need to open a public issue, name the affected component and omit exploit details, credentials and private evidence such as test profiles. This project has no guaranteed response time.
 
 Saved cases include original records. The repository excludes local datasets and environments by default, along with test profiles and generated outputs. Keep those exclusions in place.
 
-The [focused checks](checks) ship with the source. The [historical validation kit](docs/development.md) is separate. Dependency changes require a lockfile update and validation against the matching kit. Never disable Electron isolation to work around a failing check.
+The [focused checks](checks) ship with the source, while the [historical validation kit](docs/development.md) is separate. When a dependency changes, update the lockfile and validate the change against the matching kit. Never disable Electron isolation to work around a failing check.

@@ -1,8 +1,10 @@
 # Historical walking-only telemetry v1
 
-The current game emits [`survive-v3`](telemetry-v3.md). Use [`prepare.py`](../telemetry/prepare.py) only for earlier `surge-movement-v1` captures and [`prepare_v2.py`](../telemetry/prepare_v2.py) for `survive-v2`. These formats have different limits. The [current design](survive-design.md) documents the later game’s input behavior.
+The current game emits [`survive-v3`](telemetry-v3.md). See the [current design](survive-design.md) for the game’s input behavior.
 
-Each server sample is a flat UTF-8 JSON object on one line. The stream excludes account, machine and user identifiers as well as process paths and network addresses. Each spawned unit receives a fresh session GUID. The files are local and unsigned. Neither a GUID nor a matching file hash authenticates the source.
+Because earlier formats have different limits, use [`prepare.py`](../telemetry/prepare.py) only for `surge-movement-v1` captures and [`prepare_v2.py`](../telemetry/prepare_v2.py) for `survive-v2`.
+
+Each server sample is a flat UTF-8 JSON object on one line. The stream excludes account, machine and user identifiers as well as process paths and network addresses. Each spawned unit receives a fresh session GUID, but neither the GUID nor a matching file hash authenticates the local, unsigned file.
 
 | Field | Meaning |
 |---|---|
@@ -38,8 +40,7 @@ A truncated capture may contain a valid prefix. Check the planned duration and r
 The reviewed walking policy fixes speed at 600 cm/s. An incoming record cannot change that limit. Ten cm is an initial positional tolerance, to freeze before
 held-out collection and validate empirically. Review when `excess_cm > 0`.
 Intervals are eligible only when both endpoints are walking and 0.05 ≤ dt ≤ 0.5
-seconds. Otherwise `excess_cm` is null, making Surge's rule input unavailable
-and producing Unknown. Metadata includes interval, distance, fixed limit,
+seconds. Otherwise Surge returns Unknown because `excess_cm` is null. Metadata includes interval, distance, fixed limit,
 tolerance and coverage explanation. Labels and action logs remain external.
 
 This measures a lower bound on horizontal travel (straight-line displacement).

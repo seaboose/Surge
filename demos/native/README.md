@@ -17,7 +17,7 @@ Each case has four records from two samples of two ranges. Clear **Findings only
 | `unreadable.case.json` | 1 Unknown, 3 No finding | Only one range was readable in the second sample. |
 | `outside-coverage.case.json` | 4 No finding | A controlled change outside both ranges went undetected. |
 
-`expected.json` supplies separately declared per-record outcomes, coverage and file fingerprints. Expected outcomes and controller actions are never fields used by the detector. The scenarios check expected behavior on the included fixture. They cannot estimate detection accuracy in ordinary play.
+`expected.json` lists the expected outcome for each record, coverage and file fingerprints. The detector never reads expected outcomes or controller actions as inputs. These scenarios check behavior on the included fixture, so they cannot estimate detection accuracy in ordinary play.
 
 ## Changes to captures before publication
 

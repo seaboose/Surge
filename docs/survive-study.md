@@ -47,7 +47,9 @@ The schedule is fixed before review. The study does not search for thresholds or
 
 ## Recording and provenance
 
-The recorder starts before the game launches. The standalone data root is `%APPDATA%/surge-desktop/Survive`. Development uses `unreal/SurgeMovementLab/Saved`. The interface sends IDs and bounded choices. Trial metadata and action journals stay outside the 31-field game stream.
+The recorder starts before the game launches. In standalone builds it uses `%APPDATA%/surge-desktop/Survive` as the data root, while development builds use `unreal/SurgeMovementLab/Saved`.
+
+The interface sends IDs and bounded choices. Trial metadata and action journals stay outside the 31-field game stream.
 
 | Path under the data root | Evidence |
 | --- | --- |

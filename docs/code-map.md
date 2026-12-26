@@ -53,9 +53,8 @@ threat scheduling. The separate native demo starts at `native/owned_app.cpp` and
 
 ## Compatibility and packaging
 
-The v3 movement adapter imports helpers from `prepare.py` and `prepare_v2.py`.
-Keep both modules in the package.
-Both native DLL versions support owned demonstrations and baseline approval.
+Keep `prepare.py` and `prepare_v2.py` in the package because the v3 movement adapter imports helpers from both. The two native DLL versions support owned demonstrations and baseline approval.
+
 The desktop uses Electron. Older development interfaces remain in the separate validation kit.
 
 [The Windows builder](../scripts/build_windows_package.py) declares the runtime modules. [The source packager](../scripts/release_files.py) selects the files for publication. Read

@@ -4,7 +4,12 @@ A second program confirmed how 727 games ended, including 332 full-minute finish
 
 [Recording gaps](#recording-gaps) · [Studies 1–2](#studies-1-and-2) · [3–11](#studies-3-to-11) · [12–18](#studies-12-to-18) · [19–20](#studies-19-and-20) · [21–22](#studies-21-and-22) · [The fatal hook](#the-missed-hook)
 
-I kept the original scores and reviewed the explanations against 1,801,243 game events. The archive covers 190 distinct seeds. A seed sets the initial conditions, so two runs on the same seed tell me how much the outcome can vary from that start.
+I kept the original scores when I reviewed the explanations. The games used 190 distinct seeds. Repeating a seed let me compare outcomes from the same starting conditions.
+
+<details>
+<summary>Evidence record for the recount</summary>
+
+I checked the explanations against 1,801,243 game events.
 
 | Games in the recount | Number |
 | --- | ---: |
@@ -14,17 +19,19 @@ I kept the original scores and reviewed the explanations against 1,801,243 game 
 | Separate timing checks in Study 15 | 6 |
 | Total | 727 |
 
+</details>
+
 ## Recording gaps
 
-The recorder overflowed after 621 events in a Hard reference game. I kept the partial file for inspection and repeated the trial. The [standalone launcher](../../survival/9.3.4/play.py) now checks for incomplete recordings even when the game exits normally.
+After 621 events in a Hard reference game, the recorder overflowed. I kept the partial file for inspection and repeated the trial. The [standalone launcher](../../survival/9.3.4/play.py) now checks for incomplete recordings even when the game exits normally.
 
-Study 5 exposed a different problem. The writer reported no lost rows, but the game only recorded an attack order after accepting a click. The bot’s log showed 23 attempts without a corresponding order. I can’t recover a reason for each one.
+In Study 5, the writer reported no lost rows, but the game recorded an attack order only after it accepted a click. The bot logged 23 attempts without a corresponding order. I can’t recover a reason for each one.
 
 Two of the attempts fell inside scoring windows. Counting the missing click changed one of those two classifications in a follow-up check. I left the original result in place because the human recordings have no equivalent record of attempts.
 
 Across 72 games in Studies 19, 21 and 22, the game handled 9,780 of 9,787 commands sent. Seven went unread. Of the commands it handled, 9,702 became accepted actions and 78 attack moves produced no order. In Study 22 the log marked 1,370 commands as read one tick after the game handled them. One entry lagged by 15 ticks.
 
-One player supplied both the training games and the three human comparison rounds. The comparison rounds came from an earlier build. A flag means the detector labeled a recording as AI. These games can’t estimate the false alarm rate for new players or tell me how quickly a person reacts.
+One player supplied both the training games and the three human comparison rounds, which came from an earlier build. A flag means the detector labeled a recording as AI. These games can’t establish the false alarm rate for new players or tell me how quickly a person reacts.
 
 ## Studies 1 and 2
 
@@ -44,7 +51,7 @@ For Study 2 I ran five versions of the bot on six new Easy starts. Each played f
 
 Damage and survival changes are medians of paired differences from the baseline. Hit and block totals pool the six games per version. Shield outlasted the baseline on every start, while the movement-only bot dealt less damage on every start. The detector missed that bot even when it played worse.
 
-I reproduced all 15,673 image decisions in Study 2. Eight of 1,926 commands read lacked a request timestamp. I could distinguish a separate flash for 1,233 of 1,270 scoring events. Since several scores can share a frame, I counted points from game events.
+I reproduced all 15,673 image decisions in Study 2, but 8 of the 1,926 commands the game read lacked a request timestamp. Only 1,233 of 1,270 scoring events had a flash I could distinguish. Since several scores can share a frame, I counted points from game events.
 
 ### Check the numbers
 
@@ -63,7 +70,7 @@ The detector compares four fractions from ticks 61 through 420, six seconds at 6
 
 Several detectors gave the same answers as a much simpler rule. The clearest case was Study 3, where Bolt timing alone reproduced even the false alarm.
 
-Flag rates include every eligible recording. An abstention means the detector gave no answer. Study 8’s longer test used five warnings and five successful outgoing hits. The longer tests in Studies 9 through 11 used four warnings.
+Flag rates include every eligible recording, even when the detector abstained and gave no answer. The longer test in Study 8 used five warnings and five successful outgoing hits, while Studies 9 through 11 used four warnings.
 
 | Study | Recorded result | What limits the conclusion |
 | --- | --- | --- |
@@ -86,7 +93,7 @@ Only five of 118 attacks credited in Study 12 came with a new order. I could cou
 | 12 · Pair | The detector flagged 18/24 AI openings. I counted 118 attacks across 132 opportunities. | To date a decision, I need the order that started it. |
 | 13 · Apex | Apex finished 6/12 games against Independent’s 4/12. Only 2 of 143 attacks switched attack mode on. | Apex II’s 4/6 came from unrelated starts. Two interrupted attempts stayed out of the scores. |
 | 14 · Summit | Granite finished 3/8 games and Apex 2/8. | One start supplied 190 of Granite’s 203 extra damage. Models suggested settings offline and fixed rules played the games. A separate file-reading test couldn’t establish why earlier games stopped. |
-| 15 · Ridge | Ridge and Granite each finished 10/12. Three of six separate timing checks changed the outcome. | A summary mislabeled Ridge. I recovered its scores from the original assignments and replay, keeping the timing checks separate. |
+| 15 · Ridge | Ridge and Granite each finished 10/12. Three of six separate timing checks changed the outcome. | After a summary mislabeled Ridge, I recovered its scores from the original assignments and replay. The timing checks stayed separate. |
 | 16 · Branch | Recall finished 11/16. Across bots, 5/32 pairs changed outcome. | Recall’s 16 games cover eight distinct starts. |
 | 17 · Arc | Recall finished 12/20 against 9/20 each for Phi and Granite II. The result changed in 17/50 pairs. | The logs support the finish counts. They lack reasons for two rejected moves. |
 | 18 · Orbit | Orbit finished 15/24 games and Recall finished 14/24. | Four of Orbit’s eleven matching outcomes were double losses. |
@@ -138,7 +145,7 @@ On seed 997830 the original predicted a death but got the hooks wrong. The plann
 
 ## Why the forecast missed the fatal hook on seed 406095
 
-An extra dodge took the simulated player clear of the hook. Replaying the recorded commands reproduced the fatal hit at tick 3455. I could also reproduce the bot’s decisions from all 864 saved images (712 waits and 152 commands). Restoring its memory after tick 3114 reproduced the next 84 decisions.
+An extra dodge took the simulated player clear of the hook, but replaying the recorded commands reproduced the fatal hit at tick 3455. I could also reproduce the bot’s decisions from all 864 saved images (712 waits and 152 commands). Restoring its memory after tick 3114 reproduced the next 84 decisions.
 
 The bot counted images between actions, while my forecast assumed a regular gap between images. From a shared state at tick 3117 the paths first split at 3157, when the forecast delivered an attack order three ticks late. That 50-millisecond delay put the players 11.08 cm apart. Correcting the delay alone still left the simulated player alive.
 
@@ -156,6 +163,6 @@ An interrupted write left earlier verified rounds available in a disposable test
 
 A fresh comparison requires fixed forecast rules and scoring criteria for missed deaths and false alarms. The simulator has to work from what it predicts the bot will see on its own route. Future recorded images would give away the answer.
 
-Testing a detector on people is a separate study. I need consent and matched conditions, with whole participants and unfamiliar bots held out of development. I’ll report false alarms by person and how often the rule couldn’t decide. Repeating my own games won’t answer that question.
+To measure false alarms on people, I need consent and matched conditions. I’ll reserve entire player histories and unfamiliar bots for testing so their games never enter development. I’ll report false alarms by person and how often the rule couldn’t decide.
 
 [Build the frozen game](../../survival/9.3.4/) · [Portfolio](https://seaboose.me/surge.html#survival-934)

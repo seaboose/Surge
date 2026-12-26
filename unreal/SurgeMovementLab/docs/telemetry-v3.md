@@ -37,7 +37,7 @@ Each row retains 19 fields from v2 and adds 12 fields for tick timing, geometry 
 | clearance_valid | Whether the threat metric has actually been evaluated |
 | baseline_threat | yes/no/unknown estimate for a stationary player at warning time |
 
-`baseline_threat` estimates whether the stationary player would be exposed. Neither this estimate nor server-provided limits can trigger a movement finding. The current projectile passes through terrain. Other profiles need their own terrain rules.
+`baseline_threat` estimates whether a stationary player would be exposed. Neither this estimate nor server-provided limits can trigger a movement finding. The current projectile passes through terrain, so other profiles need their own terrain rules.
 
 ## Capture limits and incomplete rounds
 
@@ -85,7 +85,9 @@ Create the parent folder first and supply a new output directory. The bundle inc
 
 With `--replay`, the bundle includes an offline `replay.html` with playback, scrubbing and event stepping. The viewer displays the source kind, raw and profile hashes and interpolation status. It holds the last position across blinks or unsupported gaps. Projectile paths use recorded fire times and committed trajectory parameters with an interpolation label. The optional arena outline illustrates current source geometry. It does not verify the captured map.
 
-The viewer blocks network access and escapes embedded event text. The manifest identifies the replay bytes and exporter and template hashes. Use [`render_replay.py`](../telemetry/render_replay.py) to export a separate replay. The viewer does not simulate player decisions or establish exact physics between samples.
+Use [`render_replay.py`](../telemetry/render_replay.py) to export a separate replay. The manifest identifies the replay bytes and the hashes of the exporter and template.
+
+The viewer blocks network access and escapes embedded event text. It cannot simulate player decisions or establish exact physics between samples.
 
 | Manifest field | Bytes identified |
 | --- | --- |
