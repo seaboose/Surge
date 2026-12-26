@@ -1,6 +1,6 @@
 # What the Survival 9.3.4 recordings establish
 
-A second program reproduced the recorded outcomes of 727 games, including 332 full-minute finishes. The same records can give a misleading account of a bot’s decisions. In Study 5, counting accepted orders missed 23 clicks. In Study 12, a single order could start several attacks.
+A second program confirmed how 727 games ended, including 332 full-minute finishes. Reconstructing the bot’s choices was harder. Counting accepted orders missed 23 clicks in Study 5, while counting attacks in Study 12 overstated how often the bot made a choice because a single order could start several attacks.
 
 [Recording gaps](#recording-gaps) · [Studies 1–2](#studies-1-and-2) · [3–11](#studies-3-to-11) · [12–18](#studies-12-to-18) · [19–20](#studies-19-and-20) · [21–22](#studies-21-and-22) · [The fatal hook](#the-missed-hook)
 
@@ -102,7 +102,7 @@ Orbit’s lead in repeatability disappeared on new starts. In Study 19, I ran ea
 | Granite | 10/12 | 5/12 | 13/24 |
 | Apex | 7/12 | 8/12 | 12/24 |
 
-Only Recall repeated on five starts and only Orbit on two. With just seven starts separating them, the two-sided sign test gives 2 × (1 + 7 + 21) / 128 ≈ 0.453. I can’t tell which bot would repeat more often on another set of starts.
+On five starts Recall repeated its outcome while Orbit changed. On two starts the reverse happened. With just seven starts separating them, the two-sided sign test gives 2 × (1 + 7 + 21) / 128 ≈ 0.453. I can’t tell which bot would repeat more often on another set of starts.
 
 ### Why the first defense was hard to compare
 
@@ -146,15 +146,15 @@ The bot counted images between actions, while my forecast assumed a regular gap 
 
 By the time the hook warning appeared on both paths at tick 3395, the players were 121.15 cm apart. On the forecast path a bomb looked close enough to trigger a dodge. The game drew a warning at tick 3401, but I have no saved bot image for that tick. In the next saved image the bomb was outside the bot’s dodge threshold.
 
-Removing the extra move at tick 3404 restored the fatal hit at 3455 when I kept every later click and delivery time fixed. Once I let the bot decide again, it raised a shield and survived. The replay isolates the effect of that move in this game. I haven’t tested a fix on fresh starts.
+Removing the extra move at tick 3404 restored the fatal hit at 3455 when I kept every later click and delivery time fixed. Once I let the bot decide again, it raised a shield and survived. This replay isolates the effect of one move in a known game. It can’t tell me whether a fix would work on fresh starts.
 
 ## What I need from the next recording
 
 If the game returned a unique command ID with each reply, I could match a rejection to the right click even when two commands arrive together. A recorded decision to wait needs its own entry. In this game the bot received images two to six ticks apart, a gap the forecast needs to predict.
 
-The local panel still needs a test that cuts off a write and checks what survives a restart. I’ll keep incomplete rounds visible and out of the scores.
+An interrupted write left earlier verified rounds available in a disposable test copy. That [recovery check](../development-log.md) didn’t cover an installed upgrade. I keep incomplete rounds visible and out of the scores.
 
-Before trying new seeds I need to lock the forecast rules and specify how I’ll score missed deaths and false alarms. The simulator has to work from what it predicts the bot will see on its own route. Future recorded images would give away the answer.
+A fresh comparison requires fixed forecast rules and scoring criteria for missed deaths and false alarms. The simulator has to work from what it predicts the bot will see on its own route. Future recorded images would give away the answer.
 
 Testing a detector on people is a separate study. I need consent and matched conditions, with whole participants and unfamiliar bots held out of development. I’ll report false alarms by person and how often the rule couldn’t decide. Repeating my own games won’t answer that question.
 

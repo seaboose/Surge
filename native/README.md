@@ -20,7 +20,9 @@ ctest --test-dir native/build -C Release --output-on-failure --no-tests=error
 
 [The C++ check](collector_check.cpp) compares both lab DLLs on disk. It verifies the exported ranges and checks that expected bytes differ only where the fixtures change. At the end it checks for loaded lab modules. No runtime capture starts during this test.
 
-### Does importing a file launch it?
+<a id="does-importing-a-file-launch-it"></a>
+
+### Checking for unintended execution during import
 
 Run this check only against the trusted build you just compiled. It requires Python 3.12.
 

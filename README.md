@@ -1,14 +1,14 @@
 # Surge
 
-A scripted player walked 3.83 cm farther than my speed rule allowed. Surge traced the alert to two positions in the [replay](https://seaboose.me/surge.html#step-3). The player covered 20 cm in 33.334 milliseconds, when the limit for that interval was 16.167 cm.
+I deliberately raised a scripted player’s walking speed in my Unreal Engine game to see whether I could explain the alert afterward. The [replay](https://seaboose.me/surge.html#step-3) showed a 20 cm step in 33.334 milliseconds. My rule allowed 16.167 cm, so the player had gone 3.83 cm too far.
 
-I built Surge on Windows to practice investigating alerts from my Unreal Engine game. In this run I knew the cause because I’d changed the walking speed myself. The same two positions from someone else’s game would establish the distance, but they couldn’t tell me why the player moved that far.
+I built Surge on Windows to investigate alerts from my game. Another reviewer can check that distance from the recorded positions, but the positions alone can’t tell them why a player moved.
 
 ![Surge replay at 20.006 seconds. The selected step exceeded the walking limit, and the evidence panel points to records 689–692.](https://raw.githubusercontent.com/seaboose/security-portfolio/c9e6c949ea904e00722670135eb56d33e9c443e7/assets/work/surge-review.webp)
 
 ## Survival 9.3.4
 
-Counting accepted orders missed 23 attempted clicks in Study 5. Only two fell inside the time periods I scored. When I counted the omitted attempt in each of those periods, one of the two classifications changed. The human recordings don’t contain equivalent click records, so I kept the original scores.
+In Study 5 I missed 23 attempted clicks because I counted only the orders the game accepted. Two fell within the periods I scored, and counting them changed one of those two classifications. The human recordings don’t contain equivalent click records, so I kept the original scores.
 
 A separate program reproduced the recorded outcomes of 727 games across 190 starting seeds under the [frozen rules](survival/9.3.4/). Some of my explanations have changed. For example, a rule based only on how quickly a bot reused one ability reproduced all 23 decisions from Study 3, including the same false alarm. One person supplied the human comparison games.
 
@@ -20,9 +20,9 @@ When I started Surge, I gave AI models a feature to build and left most of the d
 
 I worked with Codex to separate recording from playback. Now I decide which component can update each value and ask for a test that fails on the old behavior. The replay test delivers the old reply last and checks that the cursor stays at second 7. The same [readability limits](docs/development-log.md) apply to all six local views and the code they share.
 
-That approach also changed how I test security tools. My first check for a file reader verified the bytes it returned and missed that it launched the file. I now [test for unintended execution](native/README.md) as well.
+My first file-reader test checked only the bytes it returned. After a program ran during inspection in my virtual machine, I added a [separate check for unintended execution](native/README.md#checking-for-unintended-execution-during-import) in the import worker.
 
-## Which version has the recording changes?
+## Recording and replay by version
 
 | Version | Recording and replay |
 | --- | --- |
@@ -30,7 +30,7 @@ That approach also changed how I test security tools. My first check for a file 
 | [0.4.6 candidate on GitHub](desktop/src/SurviveWorkspace.jsx) | **Play & record** starts a session. **Review example** opens the [guided replay](docs/review-guide.md). The [Survival 9.3.4 launcher](survival/9.3.4/play.py) runs separately and checks for incomplete recordings. |
 | 0.4.36-local.1 on my workstation | The recorder checks which session a reply belongs to. I can reopen a verified round and export it after a restart. |
 
-The local build is stable enough for my next simulator test. In one scripted round, the [independent window check](docs/development-log.md) met all 21 timing deadlines. The exported replay matched all 2,386 positions and 597 images offline. I haven’t verified recovery on a second computer.
+On my workstation, the [independent window check](docs/development-log.md) met all 21 timing deadlines during two seconds of one scripted round. I could replay the export offline, but I haven’t verified recovery on a second computer.
 
 ## C++ in Surge
 

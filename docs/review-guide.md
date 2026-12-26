@@ -4,13 +4,13 @@ Two events share a timestamp in this exercise. A report can reopen at the right 
 
 ## Check event selection and report export in 0.4.6
 
-Use a fresh report in 0.4.6. Write down what you see before opening the answers. If the interface gives you a different result, keep that observation.
+Start with a fresh report in the [0.4.6 source build](development.md#run-the-electron-desktop-from-source). Write down what you see before opening the answers. If the interface gives you a different result, keep that observation.
 
 1. Launch the Windows app. Before looking at the answer key, note where you expect to find an example. Choose **Review example**. Use only **Threat history** to find two events that share a tick. Expand each raw record. Compare the event names and sequences with the corresponding lines of the [recording](../demos/survive/standard-example.jsonl).
 2. Attach the fire event first. In a new draft's Observations, enter `Lab <b>sample</b> & "control" [E1]`. Save and export. Open the HTML offline. Copy what you see around the word sample. Follow E1 and write down its destination.
 3. Return to the draft. Add a question and conclusion and cite every card. If you have checked the text, select the review box. Change the conclusion. What happens to the box? Leave this example as a draft.
 4. Save a draft with a reason, quit and reopen the app. Find your report on Home and use its first card to return to the original event. Open an earlier revision from the history and try to edit it. Return to the latest revision. Note any point where you wonder which copy you're looking at.
-5. For a first-use check on another Windows PC, extract the entire Windows ZIP into a new folder. Open Surge.exe without installing development tools. Repeat the example and export. Try one practice round from **Play & record**, then open **Review this session**. Keep any error text and record the Windows version alongside the ZIP hash. A new profile on the original PC only covers part of this check.
+5. If you have a [packaged 0.4.6 candidate](development.md#build-the-complete-windows-zip), extract the entire ZIP into a new folder on another Windows PC. Open Surge.exe without installing development tools. Repeat the example and export. Try one practice round from **Play & record**, then open **Review this session**. Keep any error text and record the Windows version alongside the ZIP hash. A new profile on the original PC only covers part of this check.
 6. Optional [native exercise](native-comparison.md). Choose one range and compare its first recorded digest with the static readout by hand. Identify any range without runtime evidence.
 
 | Build or hash, date | Task | Expected before opening | Observed and evidence location | Discrepancy or follow-up |
@@ -27,7 +27,9 @@ Use a fresh report in 0.4.6. Write down what you see before opening the answers.
 
 </details>
 
-## What have I checked myself?
+<a id="what-have-i-checked-myself"></a>
+
+## My manual review and the automated checks
 
 On December 12, 2026, I followed E1 in an earlier draft and found `threat_fire` on tick 123 in the evidence appendix.
 

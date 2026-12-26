@@ -2,7 +2,7 @@
 
 The comparison measures mechanical violations. A scripted round can obey every movement rule, and a Human label alone cannot prove who supplied the input. Keep expected violations separate from the mode a trial used.
 
-Each trial records one 60-second game under a new trial ID and recording ID. The game exits after its round. Start with two unscored practice rounds before collecting development data.
+Each trial records one 60-second game under a new trial ID and recording ID. The game exits after its round.
 
 ## Record comparable sessions
 
@@ -10,7 +10,7 @@ Each trial records one 60-second game under a new trial ID and recording ID. The
    then choose **Play & record** in 0.4.6 or **Try Demo → Survive** in 0.4.5.
    Choose a short alias and keep one profile for a comparison block. Practice and reference cooldowns are
    different experimental conditions.
-2. Use **Human / Practice** for two warm-up rounds. Right-click to move or hold
+2. Use **Human / Practice** for two unscored warm-up rounds. Right-click to move or hold
    to refresh the destination. **S** stops, **Q** dashes and **E** blinks.
 3. Begin **Human / Development** collection. For a pilot, rotate seeds 1337, 2027 and 4242 over 18–30 rounds in three sittings. Repeated games from one person cannot establish a reliable population false-positive rate.
 4. Collect Scripted and Mixed rounds using the same seeds/profile. Rotate the
@@ -58,7 +58,7 @@ An attempted action alone cannot establish acceptance or execution. Check the ra
 
 Each manager runs one game process at a time. The watchdog limits trials to 180 seconds of wall time and 16 MiB of engine logs. It can terminate only the process for which it holds a handle. Interrupted, unmatched and incomplete trials remain visible. Neither power-loss durability nor source authenticity is guaranteed.
 
-## Which sessions count toward false-positive and false-negative rates?
+## Sessions that count toward error rates
 
 Only complete, runtime-matched desktop sessions with eligible observations and explicit labels qualify. Practice sessions stay out. Duplicate sessions cannot count twice, and adjacent interval records are correlated.
 

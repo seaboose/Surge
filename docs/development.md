@@ -51,8 +51,6 @@ Start with a clean commit, installed desktop dependencies and the Windows SDK. I
 python scripts/build_windows_package.py --survive-build 'C:\path\to\standalone-attempt'
 ```
 
-The builder checks pinned runtimes and runs an ordinary native capture. It uses the embedded interpreter to run 25 worker and evaluation tests against the packaged modules. Run the focused checks above separately. Omitting `--survive-build` produces a developer package without the game assets required for this walkthrough.
-
-The worker and evaluation tests come from the public validation archive. They use fresh temporary directories so a clean checkout can run them.
+The builder checks pinned runtimes, runs an ordinary native capture and copies the worker and evaluation tests from `checks/` into a temporary directory. The embedded interpreter runs those 25 tests against the packaged modules. Run the focused checks above separately. Omitting `--survive-build` produces a developer package without the game assets required for this walkthrough.
 
 Stage new source paths together with the corresponding entries in [the source manifest](../scripts/source-files.txt). See [runtime scope](runtime-release-scope.md). The [0.4.5 validation archive](https://github.com/seaboose/Surge/tree/832aa4e7a4a421550d06ff02d14b3c19e46fdb32/validation) contains historical tests and overwrites some product files when extracted. Never apply it directly over this checkout.

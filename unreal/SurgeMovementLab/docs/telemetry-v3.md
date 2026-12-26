@@ -67,7 +67,7 @@ A player at the center of a circle needs 315 cm to clear it (250 cm radius + 65 
 
 For centered aimed line attacks, the nominal budget assumes the best straight angled heading after range and centering checks. It ignores terrain, other threats, latency and acceleration. Report the nominal delay separately from the observed warning-to-fire delay. Summary v2 retires the old perpendicular field name. The opportunity model in the separate validation kit defines the formulas and when they apply.
 
-## Which clock measures player response?
+## Server clocks cannot establish a player’s reaction time
 
 Neither server clock establishes human reaction time. That would require synchronized client timestamps for displayed cues and physical input. Subtracting times from unrelated clocks cannot establish latency.
 

@@ -1,4 +1,4 @@
-# What did Ghidra tell me that Surge couldn't?
+# Ghidra showed a third routine that Surge never sampled
 
 Surge matched Ghidra on 15 bytes across two routines in my teaching DLL. Ghidra could read a third routine on disk, but Surge took no runtime samples there. I ran this comparison separately from the desktop app.
 
@@ -28,7 +28,7 @@ python checks/ghidra/compare_lab.py checks/ghidra/teaching-ranges.txt checks/ghi
 
 Compare the [static rows](../checks/ghidra/teaching-ranges.txt) with the [observations](../checks/ghidra/teaching-samples.json). The saved DLL hash begins with `5ef3d12796c7`. A new link can change that hash. Always collect both sides again for a new build.
 
-## Which comparison can I reproduce?
+## Evidence available for each comparison
 
 | Source | DLL hash prefix | Available evidence |
 | --- | --- | --- |

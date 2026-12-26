@@ -25,7 +25,7 @@ In [InvestigationManager](../survive_investigations.py), `attach` calls `_materi
 
 A missing trial can change the denominator, so Surge disables study comparison if trial metadata fails to load. Individual replay remains available. If a truncated view omits an event required to compute the warning interval, that interval remains unknown.
 
-## Which process controls the files?
+## File access belongs to the main process and worker
 
 The renderer receives a paged view of the investigation. Electron’s main process controls native file dialogs and clipboard access. It starts the Python worker, which holds the datasets and returns bounded results over pipes.
 

@@ -1,4 +1,4 @@
-# Could Surge act on a file alert before awarding a point?
+# A delayed file match let the player keep the point
 
 Surge withheld the point in all 20 trials where Insight reported a match in time. When I deliberately delayed the same result, the player kept the point in all 20 trials. A false match delivered on time could also cost a player a point.
 
