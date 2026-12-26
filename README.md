@@ -14,23 +14,23 @@ A separate program reproduced the recorded outcomes of 727 games across 190 star
 
 [Revised findings for all 22 studies](docs/survive-research/README.md) · [How an extra dodge changed a forecast](docs/survive-research/README.md#the-missed-hook)
 
-## Which version has the recording changes?
+## How I review AI-generated code
 
-The new Survival recording panel is still in development. My installed copy carries the same version label as the newer local source, so the number alone doesn’t establish which changes are present.
+When I started Surge, I gave AI models a feature to build and left most of the design decisions open. I wanted to see how the code would hold up as I added features. By the time a late recording update pulled the replay cursor from second 7 back to second 2, both features shared a 1,015-line file.
+
+I worked with Codex to separate recording from playback. Now I decide which component can update each value and ask for a test that fails on the old behavior. The replay test delivers the old reply last and checks that the cursor stays at second 7. The same [readability limits](docs/development-log.md) apply to all six local views and the code they share.
+
+That approach also changed how I test security tools. My first check for a file reader verified the bytes it returned and missed that it launched the file. I now [test for unintended execution](native/README.md) as well.
+
+## Which version has the recording changes?
 
 | Version | Recording and replay |
 | --- | --- |
 | [0.4.5 Windows download](https://github.com/seaboose/Surge/releases/tag/v0.4.5) | Extract the entire ZIP and run `Surge.exe`. Choose **Try Demo → Survive** for the included example. The app is unsigned. |
 | [0.4.6 candidate on GitHub](desktop/src/SurviveWorkspace.jsx) | **Play & record** starts a session. **Review example** opens the [guided replay](docs/review-guide.md). The [Survival 9.3.4 launcher](survival/9.3.4/play.py) runs separately and checks for incomplete recordings. |
-| 0.4.35-local.1 development source | The panel keeps a rename attached to the selected session across refreshes. During replay, late replies can no longer undo a more recent jump. |
+| 0.4.36-local.1 on my workstation | The recorder checks which session a reply belongs to. I can reopen a verified round and export it after a restart. |
 
-### How recording updates moved the replay cursor
-
-A slow reply for second 2 could pull the viewer back after I’d jumped to second 7. I had to trace both recording updates and replay controls through the same 1,015-line file to find the cause.
-
-Splitting those responsibilities left 266 lines in the local workspace. The 317-line workspace on GitHub predates the extra controls. All six local views now use the same limits of 500 formatted lines per file and 35 statements per function. A separate test checks that the cursor stays at second 7 when the old reply arrives.
-
-I tested the packaged panel with simulated recordings. I still need to interrupt a real write and check what survives a restart. Matching simultaneous clicks to the right reply will require an ID that the game returns with each decision.
+The local build is stable enough for my next simulator test. In one scripted round, the [independent window check](docs/development-log.md) met all 21 timing deadlines. The exported replay matched all 2,386 positions and 597 images offline. I haven’t verified recovery on a second computer.
 
 ## C++ in Surge
 
