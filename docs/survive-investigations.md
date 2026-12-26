@@ -16,7 +16,7 @@ Open `Surge.exe` in the standalone product or `Start-Surge.cmd` in development. 
 
 The editor requires a question and conclusion, verified sources and valid citations covering every card. An empty report has no verified references. Select the box only after checking each claim against its source. Editing the narrative or revision reason resets the editor to Draft. Attaching evidence also starts a draft.
 
-The author label is a local assertion. It cannot authenticate the reviewer or establish recording completeness. You can review a partial recording if the report acknowledges the gap. [Try the manual check](review-guide.md).
+The author label is a local assertion. It cannot authenticate the reviewer or establish recording completeness. You can review a partial recording if the report acknowledges the gap. [Try the manual check on GitHub](https://github.com/seaboose/Surge/blob/main/docs/review-guide.md).
 
 ## Source changes and revision history
 

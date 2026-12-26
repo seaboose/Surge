@@ -22,4 +22,4 @@ Surge keeps your saved work in the user profile outside the application folder. 
 
 If startup fails, save the message and its diagnostic location. Extract a complete copy again. A developer runtime cannot replace missing bundled files. Treat packages as unsigned unless the release says otherwise. A matching hash verifies file contents but cannot identify the publisher.
 
-See the [Survive walkthrough](standalone-demo.md) and [security scope](../SECURITY.md).
+See the [Survive walkthrough](standalone-demo.md) and [security scope on GitHub](https://github.com/seaboose/Surge/blob/main/SECURITY.md).

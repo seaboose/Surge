@@ -2,7 +2,7 @@
 
 The controls below belong to the 0.4.6 candidate. To open the example in the [0.4.5 Windows release](https://github.com/seaboose/Surge/releases/tag/v0.4.5), choose **Try Demo → Survive**. The [browser preview](https://seaboose.github.io/Surge/) shows screenshots from an earlier version.
 
-You can [run the candidate from source](development.md#run-the-electron-desktop-from-source). If you have a complete 0.4.6 Windows package, extract it into a new folder. Keep `resources` beside **Surge.exe** and open the executable. The package includes a cooked Windows Shipping build of the game with controlled practice modes. It runs without Unreal Editor or a separate Python or Node installation.
+You can [run the candidate from source](https://github.com/seaboose/Surge/blob/main/docs/development.md#run-the-electron-desktop-from-source). If you have a complete 0.4.6 Windows package, extract it into a new folder. Keep `resources` beside **Surge.exe** and open the executable. The package includes a cooked Windows Shipping build of the game with controlled practice modes. It runs without Unreal Editor or a separate Python or Node installation.
 
 ## Follow a timeline marker into a report
 
