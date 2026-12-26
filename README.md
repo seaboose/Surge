@@ -14,14 +14,6 @@ A separate program reproduced the recorded outcomes of 727 games across 190 star
 
 [Revised findings for all 22 studies](docs/survive-research/README.md) · [How an extra dodge changed a forecast](docs/survive-research/README.md#the-missed-hook)
 
-## How I review AI-generated code
-
-When I started Surge, I gave AI models a feature to build and left most of the design decisions open. I wanted to see how the code would hold up as I added features. By the time a late recording update pulled the replay cursor from second 7 back to second 2, both features shared a 1,015-line file.
-
-I worked with Codex to separate recording from playback. Now I decide which component can update each value and ask for a test that fails on the old behavior. The replay test delivers the old reply last and checks that the cursor stays at second 7. The same [readability limits](docs/development-log.md) apply to all six local views and the code they share.
-
-My first file-reader test checked only the bytes it returned. After a program ran during inspection in my virtual machine, I added a [separate check for unintended execution](native/README.md#checking-for-unintended-execution-during-import) in the import worker.
-
 ## Recording and replay by version
 
 | Version | Recording and replay |
