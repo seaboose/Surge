@@ -1,5 +1,20 @@
 # Surge development log
 
+## December 25, 2026 · How I checked the local recorder after splitting the code
+
+I used to ask Codex for the next feature and review the result in the app. A delayed reply that moved my replay cursor made me rethink that process. Separating recording from replay left 266 lines in the local workspace. I now check each of the six views and their dependencies against the same limits, including 500 formatted lines per file and 35 statements per function. A smaller file still needs a test for what it can change.
+
+The test driver trusted Surge’s focus flag even when Windows had another application in front. Codex changed the driver to verify the actual window owner before starting a recording. The installed recorder then transferred focus to Survival on both attempts.
+
+| Scripted round on 0.4.36-local.1 | Independent window check |
+| --- | --- |
+| First | Two different images shared a timestamp near shutdown. I kept the failed result. |
+| Second | All 2,695 timestamps increased. The longest wait at the 21 scheduled observations was 3.662 ms against a 25 ms limit. |
+
+For the second run I changed the minimum interval requested from Windows from 1 ms to 8 ms. The observer kept every update it received. The timing deadlines covered two seconds of a 39.75-second round. The test measured Windows capture timing. Physical display latency remains unknown.
+
+Codex also interrupted a test writer in a disposable copy. Earlier verified rounds remained available. My [portfolio notes](https://seaboose.me/surge.html#ai-code-review) explain how this changed the way I review AI-assisted work. The Windows download and the desktop source on GitHub haven’t changed.
+
 ## December 24, 2026 · Which recording changes can I try from GitHub?
 
 The recording panel I tested with simulated sessions is still in my local build. I compared the [version table](../README.md) with the available builds and checked the links to the public guides. The Windows download is 0.4.5. The desktop source here is the 0.4.6 candidate, and [Survival 9.3.4](../survival/9.3.4/) has a separate launcher. I still need to test an interrupted write in an installed update.
