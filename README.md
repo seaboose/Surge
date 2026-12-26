@@ -4,7 +4,7 @@ I deliberately raised a scripted player’s walking speed in my Unreal Engine ga
 
 I built Surge on Windows to investigate alerts from my game. Another reviewer can check that distance from the recorded positions, but the positions alone can’t tell them why a player moved.
 
-![Surge replay at 20.006 seconds. The selected step exceeded the walking limit, and the evidence panel points to records 689–692.](https://raw.githubusercontent.com/seaboose/security-portfolio/c9e6c949ea904e00722670135eb56d33e9c443e7/assets/work/surge-review.webp)
+![Surge replay at 20.006 seconds. The selected step exceeded the walking limit, and the evidence panel points to records 689–692.](https://seaboose.me/assets/work/surge-review.webp)
 
 ## Survival 9.3.4
 
