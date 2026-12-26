@@ -7,13 +7,12 @@ You can [run the candidate from source](https://github.com/seaboose/Surge/blob/m
 ## Follow a timeline marker into a report
 
 1. Choose **Review example** to open the simulated recording at the hit. In **Threat history**, compare Fire #24 with Hit #25.
-2. To collect your own round, enter an alias in **Play & record**, choose a practice profile, and select **Play and record trial**.
-3. In **Review**, select a timeline marker. The replay and evidence panel show that moment.
-4. Select **Add selection to investigation**. Create or choose an investigation, cite the evidence, and save your notes.
-5. Click **Attached as E1** in Review to open its card in Explain. **Back to replay** restores your time and zoom.
-6. Open **Export**, recheck the evidence, and save the HTML report.
+2. In **Review**, select a timeline marker. The replay and evidence panel show that moment.
+3. Select **Add selection to investigation**. Create or choose an investigation, cite the evidence, and save your notes.
+4. For the first item in a new report, click **Attached as E1** in Review to open its card in Explain. **Back to replay** restores your time and zoom.
+5. Open **Export**, recheck the evidence, and save the HTML report.
 
-To compare movement, record one scripted legal round and one controlled speed round. An interrupted recording can leave intervals unassessed.
+For your own comparison, [record one scripted legal round and one controlled speed round](survive-workflow.md#record-a-new-round). An interrupted recording can leave intervals unassessed.
 
 ## Saved work and updates
 

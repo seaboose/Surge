@@ -19,8 +19,8 @@ A separate program reproduced the recorded outcomes of 727 games across 190 star
 | Version | Recording and replay |
 | --- | --- |
 | [0.4.5 Windows download](https://github.com/seaboose/Surge/releases/tag/v0.4.5) | Extract the entire ZIP and run `Surge.exe`. Choose **Try Demo → Survive** for the included example. The app is unsigned. |
-| [0.4.6 candidate on GitHub](desktop/src/SurviveWorkspace.jsx) | **Play & record** opens setup. Select **Play and record trial** to start recording. **Review example** opens the [guided replay](docs/review-guide.md). The [Survival 9.3.4 launcher](survival/9.3.4/play.py) runs separately and checks for incomplete recordings. |
-| 0.4.36-local.1 on my workstation | The recorder checks which session a reply belongs to. I can reopen a verified round and export it after a restart. |
+| [0.4.6 candidate on GitHub](desktop/src/SurviveWorkspace.jsx) | [Record a round](docs/survive-workflow.md#record-a-new-round) from **Play & record**. **Review example** opens the [guided replay](docs/review-guide.md). The [Survival 9.3.4 launcher](survival/9.3.4/play.py) runs separately and checks for incomplete recordings. |
+| 0.4.36-local.1 on my workstation | I choose a dataset, difficulty and round count. The recorder checks which session a reply belongs to. I can reopen a verified round and export it after a restart. |
 
 On my workstation, the [independent window check](docs/development-log.md) met all 21 timing deadlines during two seconds of one scripted round. I could replay the export offline, but I haven’t verified recovery on a second computer.
 

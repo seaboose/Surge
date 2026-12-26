@@ -6,7 +6,7 @@ A disabled recording uses a game profile this build cannot read. Keep the origin
 
 ## Record a new round
 
-Open `Surge.exe` in the standalone product or `Start-Surge.cmd` in development. Changing steps preserves the selected evidence and report draft. Leaving Review stops replay playback.
+For the 0.4.6 candidate, open `Surge.exe` in the standalone package or `Start-Surge.cmd` in development. Changing steps preserves the selected evidence and report draft. Leaving Review stops replay playback.
 
 1. Choose **Play & record**. In **Round setup**, select your alias, input condition, seed, phase and profile. Practice sessions stay out of comparison rates.
 2. Select **Play and record trial**. Surge starts the recorder before launching a 60-second game and waits for that game to exit before allowing another trial. Reopen the collapsed setup panel to check your choices.

@@ -6,8 +6,7 @@ Each trial records one 60-second game under a new trial ID and recording ID. The
 
 ## Record comparable sessions
 
-1. Open `Surge.exe` in the standalone product (`Start-Surge.cmd` in development),
-   then choose **Play & record** in 0.4.6 or **Try Demo → Survive** in 0.4.5.
+1. Open [Round setup](survive-workflow.md#record-a-new-round) in the 0.4.6 candidate.
    Choose a short alias and keep one profile for a comparison block. Practice and reference cooldowns are
    different experimental conditions.
 2. Use **Human / Practice** for two unscored warm-up rounds. Right-click to move or hold
