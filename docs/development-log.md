@@ -1,77 +1,77 @@
-# How I tested a claim about one hit
+# Surge development log
 
-## December 23, 2026 · How often did the bot actually give an order?
+On December 25, the Windows download was 0.4.5 and the desktop source was the 0.4.6 candidate. Only my local build had the newer recording panel. For the December 20 controller comparison, I kept the game mechanics fixed in [Survival 9.3.4](../survival/9.3.4/), which has its own launcher.
 
-In Study 5 the bot sent 23 attack clicks that never became orders. In Study 12 the opposite happened. An earlier order kept starting attacks. Counting the attacks overstated how often the bot made a new choice.
+## December 25, 2026 — A late reply moved the replay cursor
 
-I used Codex to help split the local recording and replay code and to check the archived results with a separate reader. The [study corrections](survive-research/README.md) keep the original scores and explain where a different interpretation fits the same records. The desktop source on GitHub is still the 0.4.6 candidate. I haven’t tested the new panel in an installed update.
+### Separating recording from replay
 
-## December 20, 2026 · What could the controller see?
+A late recording update moved the replay cursor back to second 2 after I’d jumped to second 7. With recording and playback separate, the regression test delivers the old reply last and checks that the cursor stays at second 7.
 
-I froze the mechanics in Survival 9.3.4 so I could compare controllers against the same rules. In the six-seed test I could reproduce the decisions from saved images. Eight requests lacked a timestamp, which limits what I can say about their timing. One Hard reference recording overflowed after 621 events. I retained the partial log and repeated the reference case. The [standalone launcher](../survival/9.3.4/play.py) checks for a complete recording.
+I apply the same readability limits to all six local views and their dependencies, including 500 formatted lines per file and 35 statements per function. When Codex interrupted a test writer in a disposable copy, earlier verified rounds stayed available.
 
-I tested the [source snapshot](../survival/9.3.4/) with an independent build and scripted round. The new study uses six fresh seeds and the previous detector without retraining. [Results and limitations](survive-research/README.md)
+### Windows focus and recording times in 0.4.36-local.1
 
-## December 16, 2026 · Public x64 build
+The test driver trusted Surge’s focus flag even when another application was in front. Codex changed it to check the actual window owner before starting a recording. Survival then came to the front on both attempts.
 
-- **Build** — Why did the package compile when a clean checkout failed?
+Two different images shared a timestamp near shutdown, so the first timing check failed. For the second round I raised the minimum capture interval in Windows from 1 ms to 8 ms and kept every update I received. Over two seconds of that round, the longest wait across 21 scheduled observations was 3.662 ms against a 25 ms limit. Physical display latency remains unknown.
 
-  I had turned testing off for packaging. The default CMake build still requested files from a separate validation kit. I reproduced the failure on `9ea35bc` and added a [public collector check](../native/collector_check.cpp) that reads my two lab DLLs. The private checks are opt-in. I left them out of these results.
+## December 24, 2026 — Separating the local recorder from the public builds
 
-- **Inspection** — Would I notice if importing a file started it?
+I’d tested the recording panel with simulated sessions, but a reader following the download link would get a different build. I checked the [version table](../README.md) against the available packages and guides. An interrupted write in an installed update remained untested.
 
-  Codex ran my [worker check](../checks/check_file_inspection.py) with Python 3.12.16 on Windows x64. A valid record stayed open when the worker rejected an executable and a copy named as JSONL. Neither produced a launch event or marker. Running the harmless program deliberately afterward produced both. This checks the worker import path. I haven't repeated it through the packaged file picker.
+## December 23, 2026 — Counting attacks distorted how often the bot chose to act
 
-- **Reproduction** — What can someone repeat from GitHub?
+Counting accepted orders in Study 5 missed 23 attempted clicks. Counting attacks in Study 12 made the opposite mistake because one earlier order could start several attacks. Codex helped me check the archive with a second reader. I kept the original scores alongside the [corrected interpretations](survive-research/README.md) so readers can see which conclusions depend on missing records.
 
-  I replayed the public comparison. Ten readings agreed across two ranges. The third had no samples. I removed instructions that assumed readers had a local 0.4.6 comparison file. My [fair-play check](insight-score-study.md#planned-check-for-fair-play) is still a plan.
+## December 20, 2026 — Eight missing timestamps limited the replay
 
-I built Surge to learn how to check a gameplay claim against a recording. My first mistake was assuming a timestamp identified a single event.
+I reproduced the controller’s decisions from saved images on six fresh seeds with the previous detector unchanged. Eight requests had no timestamps, so I couldn’t measure their delay. The [study results](survive-research/README.md) keep that limitation with the comparison.
 
-## December 15, 2026 · 0.4.6 candidate
+One Hard reference game exited normally even though its recorder overflowed after 621 events. I kept the partial log and repeated that case. The [standalone launcher](../survival/9.3.4/play.py) checks that a recording is complete, and I tested the [source snapshot](../survival/9.3.4/) with an independent build and a scripted round.
 
-- **Maintenance** — What could I remove safely?
+## December 16, 2026 — A clean x64 checkout exposed a private dependency
 
-  I removed an unused library callback and redundant drawing parameters. I kept the worker exports used by external tools. Codex rebuilt the preview and checked that replay still opened the original records after restart.
+### The package had skipped the failing tests
 
-- **Replay selection** — Does zooming change my citation?
+I’d disabled tests for packaging, which hid the default CMake build’s dependency on a private validation kit. After reproducing the failure on `9ea35bc`, I added a [public collector check](../native/collector_check.cpp) for my two lab DLLs. The optional private tests are outside these results.
 
-  I separated the timeline gestures from the selected event. Fire #24 and Hit #25 share tick 123. The [desktop test](../checks/desktop-review.cjs) now zooms with the mouse and seeks with the keyboard. Home moves the cursor to zero, where the attack has no history. Returning to 2.050 seconds makes both events available again. After restart, E1 still opened #24.
+### Checking whether an import started a program
 
-- **Startup** — Why did the first window take so long?
+In the [Windows x64 check](../checks/check_file_inspection.py) that Codex ran, the worker kept a valid recording open while it rejected a harmless executable and a copy with a JSONL extension. Neither file triggered a launch event or left a marker, but a deliberate launch produced both signals. I still need to try the packaged file picker.
 
-  A worker once took 7.3 seconds to answer a five-second deadline. I allowed 30 seconds for the worker and kept a separate timeout for the window test. In a later run the renderer was ready after 19.6 seconds on first launch and 0.7 seconds on restart. Those are two observations on one PC. I still need a cold launch on another Windows installation to narrow down the cause.
+### Reproducing the public example
 
-- **Report review** — Which checks could I automate?
+The walkthrough assumed readers already had my local comparison file, so I removed that dependency. The [fair-play check](insight-score-study.md#planned-check-for-fair-play) remains open. [Build and test results for `7f79bff`](https://github.com/seaboose/Surge/actions/runs/49742129573)
 
-  I used Codex to change the interface and repeat the export checks. Offline Edge displayed the sample markup literally and followed all three links to the correct events. The driver supplied the save path. I left the report in Draft. [My review notes](review-guide.md#what-have-i-checked-myself) distinguish this run from my earlier manual check.
+## December 15, 2026 — Keeping a citation attached to the right event in 0.4.6
 
-## December 12, 2026 · Design decisions
+### Fire and Hit shared tick 123
 
-### Can I trust a sentence because Surge verified the citation?
+After a restart, citation E1 still opened Fire #24 even though Hit #25 shared its tick. My [desktop test](../checks/desktop-review.cjs) had pressed Home, which moved the cursor to zero, before the attack existed. Returning to 2.050 seconds brought both events back into view. I separated zoom and seek gestures from event selection so either one could change the view without changing the citation.
 
-I tried the claim “The player reacted in 750 ms.” The warning came at 1.300 seconds and the attack fired at 2.050 seconds. Neither record says when the player saw the warning or what prompted a movement.
+### A five-second deadline cut off a working launch
 
-The [report tests](../checks/test_report.py) reject a missing citation. A sentence with a valid citation can still make a false inference. I show the original records beside the claim so a reviewer can challenge it.
+The worker took 7.3 seconds to answer, so I raised its timeout to 30 seconds and kept a separate deadline for the window test. On a later run, the renderer took 19.6 seconds to open and 0.7 seconds to restart. A cold launch on another Windows installation would help narrow down the cause.
 
-### What happens when I edit a reviewed report?
+### What the export test covered
 
-I found that a review decision could follow an edit into a new revision. Surge now [clears the check](../checks/report-review.test.mjs) when the wording changes. Rechecking evidence preserves unsaved text and keeps export disabled until the draft is saved. A stale writer cannot overwrite a newer revision.
+Offline Edge showed the sample markup literally and followed all three links to the correct events. The driver supplied the save path and left the report in Draft, so the native save dialog still needed a manual check. I kept the [earlier walkthrough](review-guide.md#my-manual-review-and-the-automated-checks) separate.
 
-### Can a slow request overwrite a newer selection?
+## December 12, 2026 — A valid citation could still support a bad claim
 
-I separated recording from replay so a background capture could finish without replacing the recording on screen. The [session tests](../checks/session-model.test.mjs) resolve requests out of order. Only the current request can update the library or report an error.
+### The missing part of a 750 ms reaction
 
-### Why did I separate the saved profiles?
+I tried the claim “The player reacted in 750 ms.” The warning at 1.300 seconds and the attack at 2.050 seconds were exactly that far apart. Neither record showed when the player saw the warning or what prompted a movement.
 
-Two builds shared one profile. The older reader could open individual recordings but could not interpret ten newer trials. Excluding those trials silently would have changed the study. I kept the original profile and used copies to check the two compatible recordings of 2,761 and 2,794 records. The Windows package performs no automatic migration.
+The [report tests](../checks/test_report.py) reject a missing citation. A reviewer still has to compare the sentence with the evidence. When the wording changes, Surge [clears the earlier decision](../checks/report-review.test.mjs). Rechecking preserves unsaved text and keeps export disabled until I save. The [session tests](../checks/session-model.test.mjs) deliver replies out of order to catch a stale update or error.
 
-### Why keep Ghidra outside the application?
+### An older reader would have skipped ten trials
 
-I used it to check a sample I own. Ten measurements agreed, but the collector missed a third range. The [comparison](native-comparison.md) records that gap. File contents alone cannot tell me what happened at runtime.
+When two builds shared a profile, the older reader could open individual recordings but couldn’t interpret ten newer trials. Silently dropping them would have changed the study, so I preserved the original profile and checked the two compatible recordings on copies. The Windows package leaves migration to the user.
 
-### What did Codex miss?
+### Checking Codex’s assumptions against separate evidence
 
-Codex could read the implementation while writing tests. A mistaken assumption could appear on both sides. I checked the [source manifest](../scripts/source-files.txt) against the Git index and kept [desktop operations](../checks/desktop-scope.test.mjs) under a separate scope test. After Windows denied a symbolic link, I checked the [earlier hosted run](https://github.com/seaboose/Surge/actions/runs/49052776773) to confirm that the test reached the intended code. At that point I still needed a CI run for the candidate.
+Codex saw the implementation while writing tests, so both could repeat the same mistake. I compared the [source manifest](../scripts/source-files.txt) with the Git index and used a [separate test](../checks/desktop-scope.test.mjs) for desktop operations. When Windows denied a symbolic link, I checked that the [hosted run](https://github.com/seaboose/Surge/actions/runs/49052776773) had reached the intended code.
 
-**December 16, 2026 (UTC) follow-up.** The [Evidence review run](https://github.com/seaboose/Surge/actions/runs/49742129573) passed the Node and Python tests and the source release check on `7f79bff`. I still need to try the native save dialog and review a recording of my own.
+The [Ghidra comparison](native-comparison.md) had a different limit. Ten measurements agreed, but the collector missed a third range. For that range I could only describe the bytes on disk.

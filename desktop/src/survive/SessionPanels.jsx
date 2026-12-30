@@ -92,9 +92,8 @@ export default function SessionPanels({
                     : "Recording ended · review its coverage"}
                 </h2>
                 <Info label="saved recording">
-                  The recording is available in your library. Review opens its
-                  saved evidence from the beginning. You can rename it in Play
-                  &amp; record.
+                  Review opens the saved recording from the beginning. To rename
+                  it, go to Play &amp; record.
                 </Info>
               </div>
               <p>
@@ -110,8 +109,7 @@ export default function SessionPanels({
               </p>
               {gameRunning && !running && (
                 <small>
-                  The game is still running. The next round unlocks when it
-                  exits.
+                  The next round becomes available when the game closes.
                 </small>
               )}
             </div>

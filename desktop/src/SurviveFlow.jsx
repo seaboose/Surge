@@ -116,8 +116,8 @@ export function SessionSummary({ snapshot }) {
         <div className="survive-field-heading">
           <h2>Session summary</h2>
           <Info label="Session summary">
-            Results for the selected recording. Counts become available when the
-            round and its analysis are complete.
+            Counts appear once the round ends and Surge finishes analyzing the
+            selected recording.
           </Info>
         </div>
         <span
@@ -137,12 +137,12 @@ export function SessionSummary({ snapshot }) {
           [
             "Hits",
             s.hits ?? "Unavailable",
-            "Number of recorded threats with a hit outcome.",
+            "How many recorded threats hit the player.",
           ],
           [
             "Avoided initial threats",
             s.avoided ?? "Unavailable",
-            "Initially threatening geometry that expired without a hit. This measure excludes terrain and does not establish why a threat missed.",
+            "These threats were on course to hit the player but expired without a hit. The calculation excludes terrain and cannot tell you why they missed.",
           ],
           [
             "Sampled coverage",
@@ -155,17 +155,17 @@ export function SessionSummary({ snapshot }) {
                     ? "<0.01%"
                     : `${format(s.coverage, 2)}%`
               : "Unavailable",
-            "Share of sampled position intervals supported by the coverage calculation.",
+            "Percentage of sampled position intervals with enough evidence to assess movement.",
           ],
           [
             "Review findings",
             s.reviews ?? "Pending",
-            "Rule observations that need investigation. Select a Review marker to inspect the source records.",
+            "Select a Review marker to inspect the records that triggered the rule.",
           ],
           [
             "Unknown observations",
             s.unknown ?? "Pending",
-            "Rule observations with insufficient or unsupported evidence. Inspect Coverage to see where assessment was limited.",
+            "Open Coverage to see which observations the rule could not assess and why.",
           ],
         ].map(([key, value, help]) => (
           <div key={key}>
