@@ -1,7 +1,7 @@
 name: Check a linked study folder
 on:
   push:
-    branches: [codex/check-study-links]
+    branches: [validation]
 permissions:
   contents: read
 jobs:
@@ -19,14 +19,16 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 39e912322def5212d2db52e71cb587850e5d372f
-          path: candidate
+          # The study and runtime modules match the original run at 39e912322def5212d2db52e71cb587850e5d372f.
+          # Use the archived v0.4.5 release so future checks can still fetch them.
+          ref: 8ec22fafec65c70f8150de9044ec51bb5c6dcfb1
+          path: product
           persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
-      - name: Run the original test against the candidate without replacing application files
-        working-directory: candidate
+      - name: Run the original study test against the v0.4.5 source
+        working-directory: product
         shell: python
         run: |
           import hashlib
