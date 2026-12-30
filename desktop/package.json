@@ -1,0 +1,25 @@
+{
+  "name": "surge-desktop",
+  "version": "0.4.6",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "build": "node build.cjs",
+    "build:dev": "node build.cjs --development",
+    "dev": "node build.cjs --development && electron .",
+    "start": "electron ."
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "electron": "44.9.1",
+    "esbuild": "0.25.12"
+  },
+  "description": "Trace recorded game behavior to its source events",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "packageManager": "pnpm@11.25.0"
+}
